@@ -18,7 +18,7 @@ const navigation = [
 ] as const;
 
 function HeaderIcon({ name, className = 'size-5' }: { name: string; className?: string }) {
-  return <img src={`/icons/header/${name}.svg`} alt="" className={className} />;
+  return <img src={`/icons/header/${name}.svg`} alt="" className={`interactive-media-scale ${className}`} />;
 }
 
 function CartIcon({ count, mobile = false }: { count: number; mobile?: boolean }) {

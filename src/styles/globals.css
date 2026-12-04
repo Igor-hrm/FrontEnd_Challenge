@@ -51,6 +51,63 @@ a {
   transform: scaleX(1);
 }
 
+/* Shared feedback for media and icons. A .group parent also enables touch feedback. */
+.interactive-media-scale {
+  transition: transform 180ms ease-out;
+  transform-origin: center;
+}
+
+[data-slot='button'] :is(svg, img) {
+  transition: transform 180ms ease-out;
+  transform-origin: center;
+}
+
+.interactive-media-scale:is(:hover, :focus-visible, :active),
+.group:is(:hover, :focus-within, :active) .interactive-media-scale {
+  transform: scale(1.1);
+}
+
+[data-slot='button']:is(:hover, :active) {
+  transform: scale(1.05);
+}
+
+[data-slot='button']:is(:hover, :active) :is(svg, img) {
+  transform: scale(1.05);
+}
+
+/* Keep the requested scale feedback, but remove its animation for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .interactive-media-scale,
+  [data-slot='button'] :is(svg, img) {
+    transition: none;
+  }
+}
+
+.skeleton-shimmer {
+  background-color: theme('colors.surface.DEFAULT');
+  background-image: linear-gradient(
+    90deg,
+    theme('colors.surface.DEFAULT') 0%,
+    theme('colors.surface.dark') 50%,
+    theme('colors.surface.DEFAULT') 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    background-color: theme('colors.surface.dark');
+    background-image: none;
+    animation: none;
+  }
+}
+
 .price-range-input {
   position: absolute;
   inset: 0;

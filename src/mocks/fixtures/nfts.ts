@@ -1,5 +1,5 @@
 import type { Nft, NftEdition } from '@/api/nfts';
-import { catalogMaxPages, catalogPageSize } from '@/api/catalog-search';
+import { catalogMaxPages, catalogPageSize, ethToWei } from '@/api/catalog-search';
 
 const artwork = {
   emerald: '/nfts/emerald.png',
@@ -8,8 +8,23 @@ const artwork = {
   golden: '/nfts/golden.png',
 };
 
-function standardEdition(priceEth: string, availableQuantity: number): NftEdition {
-  return { id: 'standard', name: 'Padrão', priceEth, availableQuantity };
+function standardEdition(priceEth: string, availableQuantity: number, compareAtPriceEth?: string): NftEdition {
+  if (compareAtPriceEth) {
+    const price = ethToWei(priceEth);
+    const compareAtPrice = ethToWei(compareAtPriceEth);
+
+    if (compareAtPrice <= price || (compareAtPrice - price) * 100n > compareAtPrice * 40n) {
+      throw new Error('O preço de comparação deve ser maior e limitar o desconto a 40%.');
+    }
+  }
+
+  return {
+    id: 'standard',
+    name: 'Padrão',
+    priceEth,
+    availableQuantity,
+    ...(compareAtPriceEth ? { compareAtPriceEth } : {}),
+  };
 }
 
 const initialNfts: Nft[] = [
@@ -46,7 +61,7 @@ const initialNfts: Nft[] = [
     newRelease: true,
     rare: true,
     imageUrl: artwork.ivory,
-    editions: [standardEdition('1.99', 5)],
+    editions: [standardEdition('1.99', 5, '2.29')],
   },
   {
     id: 'cosmic-bloom-118',
@@ -84,7 +99,7 @@ const initialNfts: Nft[] = [
     network: 'Polygon',
     newRelease: true,
     imageUrl: artwork.golden,
-    editions: [standardEdition('0.99', 9)],
+    editions: [standardEdition('0.99', 9, '1.10')],
   },
   {
     id: 'golden-signal-160',
@@ -103,7 +118,7 @@ const initialNfts: Nft[] = [
     category: 'Colecionáveis',
     network: 'Ethereum',
     imageUrl: artwork.emerald,
-    editions: [standardEdition('0.84', 7)],
+    editions: [standardEdition('0.84', 7, '1.05')],
   },
   {
     id: 'sage-drift-263',
@@ -130,7 +145,7 @@ const initialNfts: Nft[] = [
     category: 'Música',
     network: 'Ethereum',
     imageUrl: artwork.golden,
-    editions: [standardEdition('0.59', 8)],
+    editions: [standardEdition('0.59', 8, '0.98')],
   },
 ];
 
@@ -141,18 +156,19 @@ const additionalNfts: Array<{
   category: string;
   network: string;
   priceEth: string;
+  compareAtPriceEth?: string;
   availableQuantity: number;
   artwork: keyof typeof artwork;
   newRelease?: boolean;
   trending?: boolean;
   rare?: boolean;
 }> = [
-  { id: 'aria-lens-011', name: 'Aria Lens #011', collection: 'Luz & Forma', category: 'Fotografia', network: 'Ethereum', priceEth: '0.02', availableQuantity: 8, artwork: 'ivory', newRelease: true },
+  { id: 'aria-lens-011', name: 'Aria Lens #011', collection: 'Luz & Forma', category: 'Fotografia', network: 'Ethereum', priceEth: '0.02', compareAtPriceEth: '0.03', availableQuantity: 8, artwork: 'ivory', newRelease: true },
   { id: 'still-water-024', name: 'Still Water #024', collection: 'Luz & Forma', category: 'Fotografia', network: 'Polygon', priceEth: '0.42', availableQuantity: 5, artwork: 'sage', trending: true },
   { id: 'afterglow-035', name: 'Afterglow #035', collection: 'Luz & Forma', category: 'Fotografia', network: 'Solana', priceEth: '1.12', availableQuantity: 3, artwork: 'golden', rare: true },
   { id: 'form-3d-041', name: 'Form 3D #041', collection: 'Soft Shapes', category: 'Arte 3D', network: 'Ethereum', priceEth: '0.78', availableQuantity: 6, artwork: 'emerald', newRelease: true },
   { id: 'orbit-room-052', name: 'Orbit Room #052', collection: 'Soft Shapes', category: 'Arte 3D', network: 'Polygon', priceEth: '2.14', availableQuantity: 2, artwork: 'ivory', trending: true },
-  { id: 'quiet-machine-063', name: 'Quiet Machine #063', collection: 'Soft Shapes', category: 'Arte 3D', network: 'Solana', priceEth: '3.05', availableQuantity: 4, artwork: 'sage', rare: true },
+  { id: 'quiet-machine-063', name: 'Quiet Machine #063', collection: 'Soft Shapes', category: 'Arte 3D', network: 'Solana', priceEth: '3.05', compareAtPriceEth: '5.08', availableQuantity: 4, artwork: 'sage', rare: true },
   { id: 'pixel-garden-074', name: 'Pixel Garden #074', collection: 'Genera Studio', category: 'Generativa', network: 'Ethereum', priceEth: '0.33', availableQuantity: 10, artwork: 'golden', newRelease: true },
   { id: 'soft-signal-085', name: 'Soft Signal #085', collection: 'Genera Studio', category: 'Generativa', network: 'Polygon', priceEth: '0.91', availableQuantity: 6, artwork: 'emerald', trending: true },
   { id: 'color-field-096', name: 'Color Field #096', collection: 'Genera Studio', category: 'Generativa', network: 'Solana', priceEth: '1.67', availableQuantity: 1, artwork: 'ivory', rare: true },
@@ -168,7 +184,7 @@ const additionalNfts: Array<{
   { id: 'green-room-196', name: 'Green Room #196', collection: 'Series Apes', category: 'Arte digital', network: 'Polygon', priceEth: '0.73', availableQuantity: 6, artwork: 'emerald', newRelease: true },
   { id: 'golden-hour-207', name: 'Golden Hour #207', collection: 'Luz & Forma', category: 'Fotografia', network: 'Ethereum', priceEth: '1.86', availableQuantity: 2, artwork: 'golden', trending: true },
   { id: 'soft-sculpture-218', name: 'Soft Sculpture #218', collection: 'Soft Shapes', category: 'Arte 3D', network: 'Polygon', priceEth: '2.48', availableQuantity: 5, artwork: 'sage' },
-  { id: 'abstract-loop-229', name: 'Abstract Loop #229', collection: 'Genera Studio', category: 'Generativa', network: 'Ethereum', priceEth: '0.56', availableQuantity: 8, artwork: 'ivory', newRelease: true },
+  { id: 'abstract-loop-229', name: 'Abstract Loop #229', collection: 'Genera Studio', category: 'Generativa', network: 'Ethereum', priceEth: '0.56', compareAtPriceEth: '0.70', availableQuantity: 8, artwork: 'ivory', newRelease: true },
   { id: 'bonus-stage-230', name: 'Bonus Stage #230', collection: 'Arcade Foundry', category: 'Jogos', network: 'Polygon', priceEth: '3.22', availableQuantity: 3, artwork: 'golden', trending: true },
   { id: 'founder-pass-241', name: 'Founder Pass #241', collection: 'Kurio Passes', category: 'Assinaturas', network: 'Ethereum', priceEth: '7.85', availableQuantity: 1, artwork: 'emerald', rare: true },
   { id: 'daily-tool-252', name: 'Daily Tool #252', collection: 'Useful Things', category: 'Utilidade', network: 'Solana', priceEth: '0.47', availableQuantity: 11, artwork: 'sage', newRelease: true },
@@ -182,10 +198,10 @@ const additionalNfts: Array<{
   { id: 'utility-orb-330', name: 'Utility Orb #330', collection: 'Useful Things', category: 'Utilidade', network: 'Polygon', priceEth: '0.68', availableQuantity: 10, artwork: 'sage', trending: true },
 ];
 
-const generatedNfts: Nft[] = additionalNfts.map(({ artwork: artworkName, priceEth, availableQuantity, ...nft }) => ({
+const generatedNfts: Nft[] = additionalNfts.map(({ artwork: artworkName, priceEth, compareAtPriceEth, availableQuantity, ...nft }) => ({
   ...nft,
   imageUrl: artwork[artworkName],
-  editions: [standardEdition(priceEth, availableQuantity)],
+  editions: [standardEdition(priceEth, availableQuantity, compareAtPriceEth)],
 }));
 
 // Nine itens por página mantém o catálogo em cinco páginas, no máximo.

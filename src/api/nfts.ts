@@ -5,6 +5,17 @@ export interface NftEdition {
   id: string;
   name: string;
   priceEth: string;
+  compareAtPriceEth?: string;
+  availableQuantity: number;
+}
+
+export interface NftUpdatedEvent {
+  id: string;
+  resource: 'nft';
+  nftId: string;
+  editionId: string;
+  version: number;
+  priceEth: string;
   availableQuantity: number;
 }
 

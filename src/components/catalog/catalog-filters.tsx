@@ -9,6 +9,27 @@ interface CatalogFiltersProps {
   onChange: (patch: CatalogSearch) => void;
 }
 
+interface FacetOptionProps {
+  name: string;
+  count: number;
+  selected: boolean;
+  onSelect: () => void;
+}
+
+function FacetOption({ name, count, selected, onSelect }: FacetOptionProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+      className="flex min-h-7 w-full items-center justify-between gap-2 rounded-sm border-0 bg-transparent px-2 text-left text-caption-12-regular-16 text-copy-secondary transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-primary"
+    >
+      <span>{name}</span>
+      <span className={selected ? 'text-primary' : 'text-copy-secondary'}>({count})</span>
+    </button>
+  );
+}
+
 const fallbackMinimumPriceCents = 2;
 const fallbackMaximumPriceCents = 1230;
 
@@ -105,13 +126,15 @@ export function CatalogFilters({ search, data, onChange }: CatalogFiltersProps) 
     <div className="grid gap-5 rounded-md bg-surface p-4">
       <fieldset className="min-w-0">
         <legend className="mb-2 text-body-14-bold-20">Coleções</legend>
-        <div className="grid gap-1">
+        <div className="grid gap-0">
           {data?.categories.map(({ name, count }) => (
-            <label key={name} className="flex min-h-8 items-center gap-2 text-caption-12-regular-16 text-copy-secondary">
-              <input type="checkbox" checked={search.category === name} className="accent-primary" onChange={(event) => onChange({ category: event.target.checked ? name : undefined })} />
-              <span className="flex-1">{name}</span>
-              <span aria-label={`${count} NFTs`}>{count}</span>
-            </label>
+            <FacetOption
+              key={name}
+              name={name}
+              count={count}
+              selected={search.category === name}
+              onSelect={() => onChange({ category: search.category === name ? undefined : name })}
+            />
           ))}
         </div>
       </fieldset>
@@ -123,13 +146,15 @@ export function CatalogFilters({ search, data, onChange }: CatalogFiltersProps) 
       />
       <fieldset className="min-w-0">
         <legend className="mb-2 text-body-14-bold-20">Rede</legend>
-        <div className="grid gap-1">
+        <div className="grid gap-0">
           {data?.networks.map(({ name, count }) => (
-            <label key={name} className="flex min-h-8 items-center gap-2 text-caption-12-regular-16 text-copy-secondary">
-              <input type="checkbox" checked={search.network === name} className="accent-primary" onChange={(event) => onChange({ network: event.target.checked ? name : undefined })} />
-              <span className="flex-1">{name}</span>
-              <span aria-label={`${count} NFTs`}>{count}</span>
-            </label>
+            <FacetOption
+              key={name}
+              name={name}
+              count={count}
+              selected={search.network === name}
+              onSelect={() => onChange({ network: search.network === name ? undefined : name })}
+            />
           ))}
         </div>
       </fieldset>

@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useAccount, useAccountActions } from '@/hooks/use-marketplace';
 import { Button } from '@/components/ui/button';
-import { Container } from '@/components/ui/container';
+import { Container } from '@/components/layout/container';
 
 const demoAccounts = [
   { id: 'demo-aurora', name: 'Aurora' },

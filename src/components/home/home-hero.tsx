@@ -25,7 +25,7 @@ export function HomeHero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate grid grid-cols-[1fr_minmax(0,41%)] items-center gap-3 overflow-hidden rounded-[24px] bg-gradient-to-br from-surface-dark via-[#2F1D15] to-surface px-4 pb-8 pt-3 md:gap-10 md:overflow-visible md:rounded-none md:bg-none md:p-0 xl:grid-cols-[1fr_450px] xl:pl-10"
+      className="group relative isolate grid grid-cols-[1fr_minmax(0,41%)] items-center gap-3 overflow-hidden rounded-[24px] bg-gradient-to-br from-surface-dark via-[#2F1D15] to-surface px-4 pb-8 pt-3 md:gap-10 md:overflow-visible md:rounded-none md:bg-none md:p-0 xl:grid-cols-[1fr_450px] xl:pl-10"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 md:hidden">
         <span className="absolute -left-16 -top-14 size-60 rounded-full bg-primary-light/20" />
@@ -56,14 +56,14 @@ export function HomeHero() {
           width={250}
           height={250}
           fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
-          className="aspect-square w-full rounded-2xl object-cover md:rounded-[20px]"
+          className="interactive-media-scale aspect-square w-full rounded-2xl object-cover md:rounded-[20px]"
         />
         <img
           src={nextSlide.src}
           alt=""
           width={60}
           height={60}
-          className="absolute -bottom-2 left-3 aspect-square w-[42%] max-w-[60px] rounded-xl border border-copy-secondary/35 object-cover md:hidden"
+          className="interactive-media-scale absolute -bottom-2 left-3 aspect-square w-[42%] max-w-[60px] rounded-xl border border-copy-secondary/35 object-cover md:hidden"
         />
       </div>
 

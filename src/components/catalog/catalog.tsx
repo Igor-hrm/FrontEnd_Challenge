@@ -1,12 +1,14 @@
 import { useRef } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { catalogPageSize, type CatalogSearch } from '@/api/catalog-search';
 import { listNfts } from '@/api/nfts';
 import { Button } from '@/components/ui/button';
+import { useDelayedLoading } from '@/hooks/use-delayed-loading';
 import { CatalogFilters } from './catalog-filters';
 import { NftCard } from './nft-card';
+import { NftCardSkeleton } from './nft-card-skeleton';
 
 const tabs = [
   { label: 'Todos os NFTs', value: undefined },
@@ -40,10 +42,10 @@ export function Catalog() {
   const search = useSearch({ from: '/' });
   const navigate = useNavigate({ from: '/' });
   const filtersDialog = useRef<HTMLDialogElement>(null);
-  const { data, isPending, isFetching, isPlaceholderData, isError, refetch } = useQuery({
+  const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ['nfts', search],
     queryFn: ({ signal }) => listNfts(search, signal),
-    placeholderData: keepPreviousData,
+    staleTime: 0,
   });
   const page = search.page ?? 1;
   const lastPage = Math.max(1, Math.ceil((data?.total ?? 0) / catalogPageSize));
@@ -57,7 +59,8 @@ export function Catalog() {
   }
 
   const hasFilters = Boolean(search.q || search.category || search.network || search.minPrice || search.maxPrice);
-  const isLoading = isPending || isPlaceholderData;
+  const isLoading = isPending || isFetching;
+  const showLoadingSkeleton = useDelayedLoading(isLoading);
 
   return (
     <section id="catalogo" aria-labelledby="catalog-title" className="grid scroll-mt-6 gap-5 lg:grid-cols-[minmax(12rem,0.29fr)_1fr] xl:gap-12">
@@ -66,7 +69,7 @@ export function Catalog() {
         <CatalogFilters search={search} data={data} onChange={updateFilters} />
         <Link to="/nfts/$id" params={{ id: 'sage-nomad-009' }} className="block overflow-hidden rounded-md bg-surface-dark text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <p className="p-2 text-caption-12-bold text-primary">NFT em destaque</p>
-          <img src="/nfts/sage.png" alt="Arte de Sage Nomad" width={250} height={250} loading="lazy" className="w-full" />
+          <img src="/nfts/sage.png" alt="Arte de Sage Nomad" width={250} height={250} loading="lazy" className="interactive-media-scale w-full" />
         </Link>
       </aside>
 
@@ -114,7 +117,16 @@ export function Catalog() {
           </div>
         )}
 
-        {isLoading && <p role="status" className="mt-4 text-copy-secondary">Carregando NFTs…</p>}
+        {isLoading && (
+          <div role="status" aria-busy="true" className="mt-3 md:mt-6">
+            <span className="sr-only">Carregando catálogo de NFTs</span>
+            <ul className={`grid grid-cols-2 gap-4 md:grid-cols-3 xl:gap-x-8 xl:gap-y-12 ${showLoadingSkeleton ? '' : 'invisible'}`}>
+              {Array.from({ length: catalogPageSize }, (_, index) => (
+                <li key={index} className="even:pt-7 md:even:pt-0"><NftCardSkeleton /></li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="mt-3 md:mt-6" aria-busy={isFetching}>
           {isError && (
             <div role="alert" className="grid justify-items-start gap-3 rounded-md bg-surface p-5">

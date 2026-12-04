@@ -117,8 +117,8 @@ export function HomeFooter() {
             <ul className="flex flex-wrap gap-2">
               {socialLinks.map(({ name, href, Icon }) => (
                 <li key={name}>
-                  <a href={href} aria-label={name} target="_blank" rel="noreferrer" className="grid size-[30px] place-items-center rounded-md border border-primary text-primary hover:bg-primary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    {Icon && <Icon size={16} aria-hidden="true" />}
+                  <a href={href} aria-label={name} target="_blank" rel="noreferrer" className="group grid size-[30px] place-items-center rounded-md border border-primary text-primary hover:bg-primary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {Icon && <Icon size={16} aria-hidden="true" className="interactive-media-scale" />}
                   </a>
                 </li>
               ))}

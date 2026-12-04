@@ -15,8 +15,8 @@ export default defineConfig({
       name: 'desktop-chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
-    { name: 'tablet-chromium', use: { ...devices['iPad Mini'] } },
-    { name: 'mobile-chromium', use: { ...devices['iPhone 13'] } },
+    { name: 'tablet-chromium', use: { ...devices['iPad Mini'], browserName: 'chromium' } },
+    { name: 'mobile-chromium', use: { ...devices['iPhone 13'], browserName: 'chromium' } },
   ],
   webServer: {
     command: 'npm run dev:mock -- --host 127.0.0.1',

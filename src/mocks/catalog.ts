@@ -27,7 +27,33 @@ function getCatalogPriceRange() {
   }, { minimumEth: firstPrice, maximumEth: firstPrice });
 }
 
-const catalogPriceRange = getCatalogPriceRange();
+let nextMockNftIndex = 0;
+const nftVersions = new Map<string, number>();
+
+export function publishNextMockNftUpdate() {
+  const nft = nfts[nextMockNftIndex % nfts.length];
+  nextMockNftIndex += 1;
+
+  const edition = nft.editions[0];
+  const version = (nftVersions.get(nft.id) ?? 0) + 1;
+  const nextPrice = ethToWei(edition.priceEth) + 10_000_000_000_000_000n;
+  const whole = nextPrice / 1_000_000_000_000_000_000n;
+  const fraction = (nextPrice % 1_000_000_000_000_000_000n).toString().padStart(18, '0').replace(/0+$/, '');
+
+  edition.priceEth = fraction ? `${whole}.${fraction}` : whole.toString();
+  edition.availableQuantity = edition.availableQuantity > 0 ? edition.availableQuantity - 1 : 8;
+  nftVersions.set(nft.id, version);
+
+  return {
+    id: `nft:${nft.id}:${version}`,
+    resource: 'nft' as const,
+    nftId: nft.id,
+    editionId: edition.id,
+    version,
+    priceEth: edition.priceEth,
+    availableQuantity: edition.availableQuantity,
+  };
+}
 
 export function filterCatalog(search: CatalogSearch): NftListResponse {
   const term = normalize(search.q ?? '');
@@ -60,6 +86,6 @@ export function filterCatalog(search: CatalogSearch): NftListResponse {
     total: matches.length,
     categories: countFacets('category'),
     networks: countFacets('network'),
-    priceRange: catalogPriceRange,
+    priceRange: getCatalogPriceRange(),
   };
 }
