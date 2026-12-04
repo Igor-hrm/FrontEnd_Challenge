@@ -1,0 +1,29 @@
+GUIA DA STACK DO DESAFIO
+
+React — Monta as telas com componentes. Exemplo: o mesmo CardNFT aparece várias vezes no catálogo.
+
+TypeScript — Ajuda a detectar erros de tipo no código. Exemplo: a quantidade de um NFT é um número e o preço em ETH chega como texto decimal.
+
+TanStack Router — Cuida das páginas e dos parâmetros da URL. Exemplo: guarda a busca e os filtros na URL para recuperá-los ao voltar ou recarregar a página.
+
+TanStack Query — Gerencia os dados que vêm da API. Guarda resultados em cache e atualiza a tela depois de uma mudança, como adicionar um NFT aos favoritos.
+
+Axios — Envia as requisições HTTP. Exemplo: faz um GET para listar NFTs e um POST para adicionar um item ao carrinho.
+
+REST — É o padrão usado para organizar a API. Exemplo: GET /nfts lista os NFTs e GET /nfts/123 busca um NFT específico. As rotas são exemplos.
+
+Socket.IO — Recebe avisos em tempo real. Exemplo: se um NFT no carrinho muda de preço, a tela recebe um evento e atualiza o valor.
+
+Tailwind CSS — Estiliza a interface com classes prontas de espaçamento, cores e tamanho. Exemplo: deixa o catálogo com uma coluna no celular e mais colunas no desktop.
+
+shadcn/ui — Fornece código de componentes que você adapta ao layout do Figma. Exemplo: botões, campos e caixas de diálogo.
+
+MSW — Intercepta chamadas na camada de rede e simula o backend. Exemplo: devolve uma lista de NFTs ou simula um cupom expirado. Também participa da simulação dos eventos de Socket.IO por meio de uma integração compatível.
+
+Playwright — Abre o navegador e testa o que o usuário faz. Exemplo: busca um NFT, adiciona ao carrinho e confere o recibo. Também compara capturas de tela para detectar mudanças visuais.
+
+Lighthouse — Audita a página e dá notas de desempenho, acessibilidade, boas práticas e SEO. Exemplo: aponta se uma imagem pesada está atrasando o carregamento da página inicial.
+
+COMO TUDO SE ENCAIXA
+
+Ao buscar um NFT, o Router guarda a busca na URL. O Query pede os dados usando o Axios, e o MSW responde à chamada REST com dados simulados. O React mostra o resultado em componentes estilizados com Tailwind e shadcn/ui. Se o preço mudar depois, o Socket.IO avisa a aplicação. O Playwright testa o fluxo, e o Lighthouse audita a página.
