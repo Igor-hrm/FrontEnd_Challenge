@@ -15,7 +15,7 @@ export function App() {
       <main>
         <Outlet />
       </main>
-      <div className="mx-auto mt-4 w-full max-w-[1264px] px-6 pb-[calc(clamp(7rem,33vw,10rem)+env(safe-area-inset-bottom))] sm:mt-10 md:px-8 xl:mt-[72px]">
+      <div className="mx-auto mt-4 w-full max-w-[1264px] px-6 pb-[calc(clamp(7rem,33vw,10rem)+env(safe-area-inset-bottom))] sm:mt-10 md:px-8 md:pb-0 xl:mt-[72px]">
         <HomeFooter />
       </div>
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />

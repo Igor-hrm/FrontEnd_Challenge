@@ -31,6 +31,10 @@ export interface NftListResponse {
   total: number;
   categories: CatalogFacet[];
   networks: CatalogFacet[];
+  priceRange: {
+    minimumEth: string;
+    maximumEth: string;
+  };
 }
 
 export async function listNfts(search: CatalogSearch, signal?: AbortSignal): Promise<NftListResponse> {

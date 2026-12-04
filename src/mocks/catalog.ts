@@ -1,4 +1,4 @@
-import { catalogPageSize, ethToWei, type CatalogSearch } from '@/api/catalog-search';
+import { catalogMaxPages, catalogPageSize, ethToWei, type CatalogSearch } from '@/api/catalog-search';
 import type { CatalogFacet, Nft, NftListResponse } from '@/api/nfts';
 import { nfts } from './fixtures/nfts';
 
@@ -15,6 +15,19 @@ function countFacets(key: 'category' | 'network'): CatalogFacet[] {
   for (const nft of nfts) counts.set(nft[key], (counts.get(nft[key]) ?? 0) + 1);
   return Array.from(counts, ([name, count]) => ({ name, count }));
 }
+
+function getCatalogPriceRange() {
+  const firstPrice = nfts[0].editions[0].priceEth;
+  return nfts.reduce((range, nft) => {
+    const price = nft.editions[0].priceEth;
+    return {
+      minimumEth: ethToWei(price) < ethToWei(range.minimumEth) ? price : range.minimumEth,
+      maximumEth: ethToWei(price) > ethToWei(range.maximumEth) ? price : range.maximumEth,
+    };
+  }, { minimumEth: firstPrice, maximumEth: firstPrice });
+}
+
+const catalogPriceRange = getCatalogPriceRange();
 
 export function filterCatalog(search: CatalogSearch): NftListResponse {
   const term = normalize(search.q ?? '');
@@ -40,11 +53,13 @@ export function filterCatalog(search: CatalogSearch): NftListResponse {
     });
   }
 
-  const start = ((search.page ?? 1) - 1) * catalogPageSize;
+  const safePage = Math.min(search.page ?? 1, catalogMaxPages);
+  const start = (safePage - 1) * catalogPageSize;
   return {
     items: matches.slice(start, start + catalogPageSize),
     total: matches.length,
     categories: countFacets('category'),
     networks: countFacets('network'),
+    priceRange: catalogPriceRange,
   };
 }

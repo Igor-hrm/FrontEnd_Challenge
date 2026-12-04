@@ -9,7 +9,7 @@ interface HeaderProps {
 }
 
 const focusRing = 'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-const mobileTab = 'pointer-events-auto absolute top-2/3 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center';
+const mobileTab = 'pointer-events-auto absolute top-[68%] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center';
 const navigation = [
   { to: '/', label: 'Início' },
   { to: '/mercado', label: 'Mercado' },
@@ -129,8 +129,8 @@ export function Header({ cartCount = 0, onOpenCart }: HeaderProps) {
         </div>
       </div>
 
-      <nav aria-label="Navegação mobile" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[480px] pb-[env(safe-area-inset-bottom)] after:absolute after:inset-x-0 after:bottom-0 after:h-[env(safe-area-inset-bottom)] after:bg-surface md:hidden">
-        <div className="relative aspect-[414/135] bg-[url('/icons/header/mobile-tab-background.svg')] bg-cover">
+      <nav aria-label="Navegação mobile" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[414px] pb-[env(safe-area-inset-bottom)] after:absolute after:inset-x-0 after:bottom-0 after:h-[env(safe-area-inset-bottom)] after:bg-surface md:hidden">
+        <div className="relative aspect-[414/135] bg-[url('/icons/header/mobile-tab-background.svg')] bg-[length:100%_100%] bg-no-repeat">
           <Link to="/" activeOptions={{ exact: true, includeSearch: false }} aria-label="Início" className={`${mobileTab} ${focusRing} left-[11.11%]`}>
             <HeaderIcon name="mobile-home" />
           </Link>
@@ -143,7 +143,7 @@ export function Header({ cartCount = 0, onOpenCart }: HeaderProps) {
           <button type="button" className={`${mobileTab} ${focusRing} left-[72.95%]`} aria-label={cartLabel} onClick={onOpenCart}>
             <CartIcon count={cartCount} mobile />
           </button>
-          <Link to="/entrar" search={{ retorno: '/' }} className={`${mobileTab} ${focusRing} left-[87.92%}`} aria-label="Entrar na conta">
+          <Link to="/entrar" search={{ retorno: '/' }} className={`${mobileTab} ${focusRing}`} style={{ left: '87.92%' }} aria-label="Entrar na conta">
             <HeaderIcon name="mobile-profile" />
           </Link>
         </div>

@@ -10,6 +10,7 @@ export interface CatalogSearch {
 }
 
 export const catalogPageSize = 9;
+export const catalogMaxPages = 5;
 
 export function isEthPrice(value: unknown): value is string {
   return typeof value === 'string' && /^\d{1,12}(?:\.\d{1,18})?$/.test(value);
@@ -33,6 +34,6 @@ export function validateCatalogSearch(input: Record<string, unknown>): CatalogSe
   if (input.tab === 'new' || input.tab === 'trending') search.tab = input.tab;
   if (input.sort === 'price-asc' || input.sort === 'price-desc' || input.sort === 'name') search.sort = input.sort;
   const page = typeof input.page === 'number' || typeof input.page === 'string' ? Number(input.page) : 1;
-  if (Number.isSafeInteger(page) && page > 1) search.page = page;
+  if (Number.isSafeInteger(page) && page > 1) search.page = Math.min(page, catalogMaxPages);
   return search;
 }
