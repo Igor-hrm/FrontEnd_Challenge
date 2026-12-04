@@ -13,7 +13,7 @@ const linkColumns = [
   {
     title: 'Meu perfil',
     links: [
-      { label: 'Meu perfil', href: '/entrar?retorno=%2F' },
+      { label: 'Meu perfil', href: '/perfil' },
       { label: 'Minha coleção', href: '/favoritos' },
       { label: 'Atividade', href: '/favoritos' },
       { label: 'Estúdio do criador', href: '/criadores' },

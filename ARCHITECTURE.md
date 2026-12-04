@@ -38,7 +38,7 @@ O cliente REST em `src/api/marketplace.ts` tipa as respostas e chama o Axios; o 
 | `POST /api/cart/coupon` | Recebe `{ code }`; devolve `{ code, discountPercent }` ou erro HTTP para cupom inválido, expirado ou carrinho vazio. |
 | `DELETE /api/cart/coupon` | Remove o cupom aplicado. |
 
-As chaves do TanStack Query separam carrinho e resumo por sessão (`guest` ou token). Alterar quantidade atualiza a lista de forma otimista e restaura o valor anterior se a API falhar; depois, lista e resumo são invalidados para reconciliar os valores. O resumo é calculado no mock com inteiros de wei, evitando ponto flutuante. `KURIO10` e `LANCAMENTO` são códigos de demonstração; `EXPIRADO` e códigos desconhecidos retornam erros distintos.
+As chaves do TanStack Query separam carrinho e resumo por sessão (`guest` ou token). Alterar quantidade atualiza a lista de forma otimista e restaura o valor anterior se a API falhar; depois, lista e resumo são invalidados para reconciliar os valores. O resumo é calculado no mock com inteiros de wei, evitando ponto flutuante. `KURIO10`, `LANCAMENTO`, `KURIO30` e `1COMPRA` são códigos de demonstração (`1COMPRA` aplica 25%); `EXPIRADO` e códigos desconhecidos retornam erros distintos.
 
 O botão de finalizar leva ao acesso de demonstração e preserva `/pagamento` como retorno. A rota de pagamento informa que a seleção de carteira e a confirmação do pedido ainda não estão implementadas; ela não simula uma compra bem-sucedida.
 
@@ -49,6 +49,10 @@ O botão de finalizar leva ao acesso de demonstração e preserva `/pagamento` c
 No modo mock, `src/mocks/realtime.ts` usa `ws.link` do MSW e `toSocketIo` do `@mswjs/socket.io-binding`. A primeira mudança ocorre cinco segundos após a assinatura; as próximas, a cada quinze segundos. A fixture em memória é atualizada antes do evento, então chamadas REST seguintes devolvem o mesmo preço e estoque. Recarregar a página reinicia a sequência de demonstração.
 
 O binding de mocks cobre o namespace padrão e eventos de texto; não simula namespaces personalizados, acknowledgements nem anexos binários. A aplicação usa apenas a parte suportada pelo mock.
+
+## Carteiras do colecionador
+
+`GET /api/wallets` consulta e `PUT /api/wallets` salva a carteira principal e as carteiras secundárias do usuário autenticado. O MSW valida campos obrigatórios, endereço EVM, rede, tipo de carteira, e-mail, código de indicação e nome ENS; os dados ficam no objeto da conta em `accounts[]` e persistem no armazenamento local da demonstração. A interface não conecta extensões nem envia transações reais.
 
 ## Decisões e etapas pendentes
 
@@ -63,3 +67,21 @@ O binding de mocks cobre o namespace padrão e eventos de texto; não simula nam
 - `npm run build:mock`: gerar o build de demonstração com mocks.
 - `npm run test:e2e`: executar os testes Playwright do catálogo, detalhe e carrinho.
 - `npm run audit:lighthouse`: rodar a auditoria Lighthouse quando a configuração de relatórios estiver pronta.
+
+## Revisão dos fluxos existentes
+
+A troca de conta cancela e remove consultas de carrinho, resumo, favoritos e atividade da sessão anterior. Eventos de NFT também invalidam o resumo financeiro. Ao conectar ou reconectar o Socket.IO, as consultas ativas são reconciliadas pela API REST. Essas medidas não substituem a implementação futura de expiração da sessão e eventos de pedidos.
+
+Os favoritos reutilizam o skeleton dos cards. A proporção do placeholder acompanha a arte em telas menores; mensagens de falha de logout são exibidas nas telas de acesso e favoritos. O campo de cupom possui nome acessível também quando seu rótulo visual está oculto.
+
+Os testes E2E existentes cobrem catálogo, detalhe e carrinho, mas não checkout, cadastro, perfil, carteiras ou ofertas.
+
+## Perfil e ofertas do carrinho
+
+`/perfil` edita os dados do colecionador, avatar e senha; `/perfil/carteiras` cadastra e atualiza carteiras principal e secundárias; `/perfil/ofertas` lista apenas os NFTs do carrinho autenticado; `/perfil/atividade` mostra inclusões recentes no carrinho e nos favoritos; `/perfil/lista-de-interesse` mostra os NFTs favoritos. Arquivos baixados e suporte têm rotas próprias (`/perfil/arquivos-baixados` e `/perfil/suporte`); arquivos ainda mostra um aviso, enquanto suporte apresenta links de e-mail e telefone.
+
+O mock persiste perfil e carteiras dentro do objeto da conta em `accounts[]`, usando o ID estável da conta para localizar os dados. O e-mail é normalizado, único e usado para login; ele pode ser alterado sem mover o perfil ou o carrinho para outra chave. `GET /api/profile` e `PUT /api/profile` consultam e atualizam o perfil. `PATCH /api/profile/password` valida a senha atual e grava apenas o hash. O upload de avatar aceita imagens PNG, JPG e WebP de até 1 MB e persiste o conteúdo localmente no cenário MSW. `GET /api/wallets` e `PUT /api/wallets` consultam e atualizam as carteiras vinculadas à conta. `GET /api/activity` lista os registros recentes de adição ao carrinho e aos favoritos, separados por conta; a lista de interesse reutiliza os favoritos.
+
+`GET /api/offers` calcula os itens de oferta a partir do carrinho do usuário e devolve preço original, preço com desconto e percentual em strings ETH. O desconto promocional é limitado a 30%; `KURIO30` aplica 30% e `1COMPRA` aplica 25% ao subtotal do carrinho. Mudanças de quantidade, cupom ou preço invalidam as ofertas no TanStack Query.
+
+A janela de login/cadastro no desktop mantém a rota anterior carregada no fundo, sem escurecer a tela e sem permitir interação com a camada de trás. No mobile, o menu inferior permanece disponível também no detalhe do NFT. Cabeçalhos de voltar nas páginas de carrinho, detalhe e subáreas do perfil usam o histórico interno e têm uma rota de retorno segura para acesso direto.

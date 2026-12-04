@@ -4,11 +4,13 @@ import { App } from './App';
 import { HomePage } from './pages/home';
 import { NftDetailPage } from './pages/nft-detail';
 import { FavoritesPage } from './pages/favorites';
-import { LoginPage } from './pages/login';
+import { LoginPage, RegisterPage } from './pages/login';
 import { PageMessage } from './pages/page-message';
 import { CartPage } from './pages/cart';
 import { PaymentPage } from './pages/payment';
 import { MarketPage } from './pages/market';
+import { ProfileActivityPage, ProfileOffersPage, ProfilePage, ProfileSectionPage, ProfileWishlistPage } from './pages/profile';
+import { WalletsPage } from './pages/wallets';
 
 function NotFoundPage() {
   return (
@@ -62,15 +64,70 @@ const paymentRoute = createRoute({
   component: PaymentPage,
 });
 
+const profileRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/perfil',
+  component: ProfilePage,
+});
+
+const profileOffersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/perfil/ofertas',
+  component: ProfileOffersPage,
+});
+
+const profileWalletsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/perfil/carteiras',
+  component: WalletsPage,
+});
+
+const profileActivityRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/perfil/atividade',
+  component: ProfileActivityPage,
+});
+
+const profileWishlistRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/perfil/lista-de-interesse',
+  component: ProfileWishlistPage,
+});
+
+const profileDownloadsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/perfil/arquivos-baixados',
+  component: () => <ProfileSectionPage section="downloads" />,
+});
+
+const profileSupportRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/perfil/suporte',
+  component: () => <ProfileSectionPage section="support" />,
+});
+
+function validateAccountSearch(input: Record<string, unknown>) {
+  const returnPaths = [
+    '/', '/favoritos', '/carrinho', '/pagamento', '/perfil', '/perfil/ofertas',
+    '/perfil/carteiras', '/perfil/atividade', '/perfil/lista-de-interesse',
+    '/perfil/arquivos-baixados', '/perfil/suporte',
+  ] as const;
+  const requestedPath = input.retorno as (typeof returnPaths)[number];
+  return { retorno: returnPaths.includes(requestedPath) ? requestedPath : '/' };
+}
+
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/entrar',
-  validateSearch: (input: Record<string, unknown>) => ({
-    retorno: input.retorno === '/favoritos' ? '/favoritos' as const
-      : input.retorno === '/carrinho' ? '/carrinho' as const
-        : input.retorno === '/pagamento' ? '/pagamento' as const : '/' as const,
-  }),
+  validateSearch: validateAccountSearch,
   component: LoginPage,
+});
+
+const registerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/cadastro',
+  validateSearch: validateAccountSearch,
+  component: RegisterPage,
 });
 
 const marketRoute = createRoute({
@@ -100,7 +157,7 @@ const learnRoute = createRoute({
   ),
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, marketRoute, nftRoute, legacyNftRoute, favoritesRoute, cartRoute, paymentRoute, loginRoute, creatorsRoute, learnRoute]);
+const routeTree = rootRoute.addChildren([homeRoute, marketRoute, nftRoute, legacyNftRoute, favoritesRoute, cartRoute, paymentRoute, profileRoute, profileOffersRoute, profileWalletsRoute, profileActivityRoute, profileWishlistRoute, profileDownloadsRoute, profileSupportRoute, loginRoute, registerRoute, creatorsRoute, learnRoute]);
 
 export const router = createRouter({
   routeTree,

@@ -65,7 +65,9 @@ export function HomeHighlights() {
           {articles.map((article) => (
             <li key={article.title}>
               <article className="group h-full overflow-hidden rounded-md bg-surface">
-                <img src={article.image} alt="" width={268} height={195} loading="lazy" className="interactive-media-scale aspect-[268/195] w-full object-cover" />
+                <div className="grid h-[220px] place-items-center overflow-hidden bg-canvas">
+                  <img src={article.image} alt="" width={220} height={220} loading="lazy" className="interactive-media-scale size-[220px] max-w-full object-cover" />
+                </div>
                 <div className="grid content-start gap-2 px-4 pb-4 pt-3">
                   <p className="min-h-8 text-tiny-11-medium text-copy-secondary">{article.date}<span aria-hidden="true"> | </span><span className="sr-only"> · </span>{article.readingTime}</p>
                   <h3 className="min-h-[42px] text-body-14-bold-20">{article.title}</h3>

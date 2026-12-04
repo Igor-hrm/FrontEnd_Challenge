@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Container } from '@/components/layout/container';
 import { useMinimumVisibleLoading } from '@/hooks/use-minimum-visible-loading';
 import { PageMessage } from './page-message';
+import { MobilePageHeader } from '@/components/layout/mobile-page-header';
 
 export function NftDetailPage() {
   const { id } = useParams({ from: '/mercado/nfts/$id' });
@@ -24,6 +25,7 @@ export function NftDetailPage() {
   if (isPending || showLoadingSkeleton) {
     return (
       <Container aria-busy="true" role="status" className="grid max-w-[1264px] gap-y-6 px-7 pt-8 pb-8 md:px-8 xl:pb-6">
+        <MobilePageHeader title="Detalhes do NFT" className="md:hidden" />
         <span className="sr-only">Carregando detalhes do NFT</span>
         <div aria-hidden="true" className={`grid gap-y-6 ${showLoadingSkeleton ? '' : 'invisible'}`}>
           <div className="grid gap-y-3">
@@ -69,6 +71,7 @@ export function NftDetailPage() {
 
   return (
     <Container key={id} className="grid max-w-[1264px] gap-y-6 px-7 pt-8 pb-8 md:px-8 xl:pb-6">
+      <MobilePageHeader title="Detalhes do NFT" className="md:hidden" />
       <div className="grid gap-y-3">
         <nav aria-label="Caminho da página" className="hidden md:block"><ol className="flex items-center gap-2 text-body-14-bold-16"><li><Link to="/" className="text-foreground hover:text-primary">Início</Link></li><li aria-hidden="true">/</li><li><Link to="/mercado" className="text-foreground hover:text-primary">Mercado</Link></li></ol></nav>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-[573px_minmax(0,1fr)] xl:gap-8">

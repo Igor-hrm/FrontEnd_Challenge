@@ -61,10 +61,16 @@ export function useCatalogRealtime() {
       void queryClient.invalidateQueries({ queryKey: ['nft', event.nftId], exact: true });
       void queryClient.invalidateQueries({ queryKey: ['favorites'] });
       void queryClient.invalidateQueries({ queryKey: ['cart'] });
+      void queryClient.invalidateQueries({ queryKey: ['cart-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ['offers'] });
     }
 
     function subscribeToCatalog() {
       socket.emit('catalog.subscribe');
+      // Recover changes missed while disconnected from the authoritative REST API.
+      for (const key of ['nfts', 'nft', 'favorites', 'cart', 'cart-summary', 'offers']) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
     }
 
     socket.on('connect', subscribeToCatalog);

@@ -69,6 +69,7 @@ export function CartSummary({
         <input
           id="cart-coupon"
           name="coupon"
+          aria-label="Código promocional"
           type="text"
           autoComplete="off"
           maxLength={32}
@@ -89,8 +90,8 @@ export function CartSummary({
         )}
       </form>
 
-      {Boolean(couponError) && <p role="alert" className="-mt-3 p-1 text-caption-12-regular-16 text-primary">{marketplaceErrorMessage(couponError, 'Não foi possível aplicar esse código.')}</p>}
-      {appliedCoupon && <p role="status" className="-mt-3 text-caption-12-regular-16 text-copy-secondary">Cupom {appliedCoupon.code} aplicado ({appliedCoupon.discountPercent}% de desconto).</p>}
+      {Boolean(couponError) && <p role="alert" className="p-1 text-caption-12-regular-16 text-primary">{marketplaceErrorMessage(couponError, 'Não foi possível aplicar esse código.')}</p>}
+      {appliedCoupon && <p role="status" className="text-caption-12-regular-16 text-copy-secondary">Cupom {appliedCoupon.code} aplicado ({appliedCoupon.discountPercent}% de desconto).</p>}
       </div>
 
       {Boolean(summaryError) && <p role="alert" className="text-caption-12-regular-16 text-primary">{marketplaceErrorMessage(summaryError, 'Não foi possível atualizar o resumo.')}</p>}

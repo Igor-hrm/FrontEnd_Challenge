@@ -54,7 +54,7 @@ function CartLineItem({ line, busy, onRemove, onChangeQuantity }: Omit<CartItems
   const lineTotal = `${hundredths / 100n}.${(hundredths % 100n).toString().padStart(2, '0')}`;
 
   return (
-    <li className="grid h-[clamp(88px,24.15vw,100px)] min-[414px]:h-[100px] grid-cols-[27.93%_minmax(0,1fr)] overflow-hidden rounded-[14px] bg-surface shadow-[0_6px_20px_rgba(10,6,4,0.45)] lg:h-[70px] lg:grid-cols-[24px_250px_77px_75px_87px] lg:items-center lg:justify-between lg:gap-0 lg:rounded-none lg:pr-6 lg:shadow-none">
+    <li className="grid h-[clamp(88px,24.15vw,100px)] min-[414px]:h-[100px] grid-cols-[clamp(88px,24.15vw,100px)_minmax(0,1fr)] overflow-hidden rounded-[14px] bg-surface shadow-[0_6px_20px_rgba(10,6,4,0.45)] lg:h-[70px] lg:grid-cols-[24px_250px_77px_75px_87px] lg:items-center lg:justify-between lg:gap-0 lg:rounded-none lg:pr-6 lg:shadow-none">
       <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${line.nft.name} do carrinho`} disabled={busy} onClick={() => onRemove(line)} className="hidden size-6 text-copy-secondary hover:text-primary lg:grid">
         <img src="/icons/cart-delete.svg" alt="" width={18} height={20} aria-hidden="true" />
       </Button>
@@ -84,7 +84,7 @@ function CartLineItem({ line, busy, onRemove, onChangeQuantity }: Omit<CartItems
 
 function CartItemSkeleton({ index }: { index: number }) {
   return (
-    <li aria-hidden="true" className={`grid h-[clamp(88px,24.15vw,100px)] min-[414px]:h-[100px] grid-cols-[27.93%_minmax(0,1fr)] overflow-hidden rounded-[14px] bg-surface shadow-[0_6px_20px_rgba(10,6,4,0.45)] lg:h-[70px] lg:grid-cols-[24px_250px_77px_75px_87px] lg:items-center lg:justify-between lg:gap-0 lg:rounded-none lg:pr-6 lg:shadow-none ${index === 3 ? 'lg:hidden' : ''}`}>
+    <li aria-hidden="true" className={`grid h-[clamp(88px,24.15vw,100px)] min-[414px]:h-[100px] grid-cols-[clamp(88px,24.15vw,100px)_minmax(0,1fr)] overflow-hidden rounded-[14px] bg-surface shadow-[0_6px_20px_rgba(10,6,4,0.45)] lg:h-[70px] lg:grid-cols-[24px_250px_77px_75px_87px] lg:items-center lg:justify-between lg:gap-0 lg:rounded-none lg:pr-6 lg:shadow-none ${index === 3 ? 'lg:hidden' : ''}`}>
       <Skeleton className="hidden size-6 lg:block" />
       <div className="flex h-full min-w-0 items-center gap-4 lg:w-[250px]">
         <Skeleton className="size-full lg:size-[70px] lg:shrink-0" />

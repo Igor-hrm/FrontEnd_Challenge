@@ -1,7 +1,7 @@
 import { useRef, type FormEvent } from 'react';
 import { Heart } from 'lucide-react';
 import { Link, useMatch, useNavigate } from '@tanstack/react-router';
-import { useAccount } from '@/hooks/use-marketplace';
+import { useAccount, useProfile } from '@/hooks/use-marketplace';
 import { Button } from './ui/button';
 
 interface HeaderProps {
@@ -21,6 +21,11 @@ function HeaderIcon({ name, className = 'size-5' }: { name: string; className?: 
   return <img src={`/icons/header/${name}.svg`} alt="" className={`interactive-media-scale ${className}`} />;
 }
 
+function ProfileIcon({ avatarDataUrl }: { avatarDataUrl?: string | null }) {
+  if (!avatarDataUrl) return <HeaderIcon name="mobile-profile" />;
+  return <img src={avatarDataUrl} alt="" aria-hidden="true" className="size-5 rounded-full object-cover" />;
+}
+
 function CartIcon({ count, mobile = false }: { count: number; mobile?: boolean }) {
   return (
     <span className="relative grid size-6 place-items-center">
@@ -36,6 +41,8 @@ function CartIcon({ count, mobile = false }: { count: number; mobile?: boolean }
 
 export function Header({ cartCount = 0 }: HeaderProps) {
   const account = useAccount();
+  const profile = useProfile();
+  const avatarDataUrl = account.data ? profile.data?.avatarDataUrl : null;
   const cartLabel = `Carrinho de compras, ${cartCount} ${cartCount === 1 ? 'item' : 'itens'}`;
   const home = useMatch({ from: '/', shouldThrow: false });
   const cartPage = useMatch({ from: '/carrinho', shouldThrow: false });
@@ -127,17 +134,23 @@ export function Header({ cartCount = 0 }: HeaderProps) {
               <Link to="/carrinho"><CartIcon count={cartCount} /></Link>
             </Button>
             <Button asChild size="sm" className="ml-[10px] xl:ml-0 h-[35px] min-w-[100px] rounded-[6px] px-3">
-              <Link to="/entrar" search={{ retorno: '/' }}>
-                <HeaderIcon name="desktop-login" />
-                {account.data ? `Olá, ${account.data.account.name}` : 'Entrar'}
-              </Link>
+              {account.data ? (
+                <Link to="/perfil">
+                  <ProfileIcon avatarDataUrl={avatarDataUrl} />
+                  Olá, {account.data.account.name}
+                </Link>
+              ) : (
+                <Link to="/entrar" search={{ retorno: '/' }}>
+                  <HeaderIcon name="desktop-login" />
+                  Entrar
+                </Link>
+              )}
             </Button>
           </div>
         </div>
       </div>
 
-      {home && (
-        <nav aria-label="Navegação mobile" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[414px] pb-[env(safe-area-inset-bottom)] after:absolute after:inset-x-0 after:bottom-0 after:h-[env(safe-area-inset-bottom)] after:bg-surface md:hidden">
+      <nav aria-label="Navegação mobile" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[414px] pb-[env(safe-area-inset-bottom)] after:absolute after:inset-x-0 after:bottom-0 after:h-[env(safe-area-inset-bottom)] after:bg-surface md:hidden">
           <div className="relative aspect-[414/135] bg-[url('/icons/header/mobile-tab-background.svg')] bg-[length:100%_100%] bg-no-repeat">
             <Link to="/" activeOptions={{ exact: true, includeSearch: false }} aria-label="Início" className={`${mobileTab} ${focusRing} left-[11.11%]`}>
               <HeaderIcon name="mobile-home" />
@@ -151,12 +164,17 @@ export function Header({ cartCount = 0 }: HeaderProps) {
             <Link to="/carrinho" className={`${mobileTab} ${focusRing} left-[72.95%]`} aria-label={cartLabel}>
               <CartIcon count={cartCount} mobile />
             </Link>
-            <Link to="/entrar" search={{ retorno: '/' }} className={`${mobileTab} ${focusRing}`} style={{ left: '87.92%' }} aria-label="Entrar na conta">
-              <HeaderIcon name="mobile-profile" />
-            </Link>
+            {account.data ? (
+              <Link to="/perfil" className={`${mobileTab} ${focusRing}`} style={{ left: '87.92%' }} aria-label="Meu perfil">
+                <ProfileIcon avatarDataUrl={avatarDataUrl} />
+              </Link>
+            ) : (
+              <Link to="/entrar" search={{ retorno: '/' }} className={`${mobileTab} ${focusRing}`} style={{ left: '87.92%' }} aria-label="Entrar na conta">
+                <HeaderIcon name="mobile-profile" />
+              </Link>
+            )}
           </div>
         </nav>
-      )}
     </header>
   );
 }

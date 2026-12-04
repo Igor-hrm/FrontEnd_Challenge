@@ -1,14 +1,47 @@
 import { Outlet, useRouterState } from '@tanstack/react-router';
+import { useEffect } from 'react';
 import { Header } from '@/components/header';
 import { HomeFooter } from '@/components/home/home-footer';
 import { useCatalogRealtime } from '@/hooks/use-catalog-realtime';
 import { useCart } from '@/hooks/use-marketplace';
+import { authBackgroundStorageKey, readAuthBackgroundUrl } from '@/lib/auth-background';
 
 export function App() {
   useCatalogRealtime();
   const cart = useCart();
-  const isCartPage = useRouterState({ select: (state) => state.location.pathname === '/carrinho' });
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isCartPage = pathname === '/carrinho';
+  const isAccountPage = pathname === '/entrar' || pathname === '/cadastro';
   const cartCount = cart.data?.reduce((total, line) => total + line.quantity, 0) ?? 0;
+  const currentUrl = typeof window === 'undefined' ? '' : `${window.location.pathname}${window.location.search}`;
+  const isBackgroundFrame = typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('__auth_background') === '1';
+  const isEmbedded = typeof window !== 'undefined' && window.self !== window.top;
+  const authBackgroundUrl = readAuthBackgroundUrl();
+
+  useEffect(() => {
+    if (!isAccountPage && !isBackgroundFrame && currentUrl) {
+      window.sessionStorage.setItem(authBackgroundStorageKey, currentUrl);
+    }
+  }, [currentUrl, isAccountPage, isBackgroundFrame]);
+
+  if (isAccountPage) {
+    return (
+      <div className="min-h-screen bg-canvas text-foreground">
+        {!isEmbedded && (
+          <iframe
+            title="Página atual"
+            aria-hidden="true"
+            tabIndex={-1}
+            src={authBackgroundUrl}
+            className="pointer-events-none fixed inset-0 z-0 hidden h-screen w-screen border-0 md:block"
+          />
+        )}
+        <main className="relative z-10"><Outlet /></main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-canvas text-foreground">
       <Header cartCount={cartCount} />
