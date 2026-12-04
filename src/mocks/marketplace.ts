@@ -117,6 +117,8 @@ export const marketplaceHandlers = [
     const body = await request.json() as Partial<CartSelection> | null;
     if (typeof body?.nftId !== 'string' || typeof body.editionId !== 'string') return error('Edição inválida.', 400);
     const selection = { nftId: body.nftId, editionId: body.editionId };
+    const quantity = body.quantity ?? 1;
+    if (!Number.isSafeInteger(quantity) || quantity < 1) return error('Quantidade inválida.', 400);
     const state = readState();
     const owner = cartOwner(request, state);
     if (!owner) return error('Sessão inválida.', 401);
@@ -125,9 +127,9 @@ export const marketplaceHandlers = [
 
     const lines = state.carts[owner] ?? [];
     const current = lines.find((line) => sameEdition(line, selection));
-    if ((current?.quantity ?? 0) >= product.edition.availableQuantity) return error('Limite de estoque atingido.', 409);
-    if (current) current.quantity += 1;
-    else lines.push({ ...selection, quantity: 1 });
+    if ((current?.quantity ?? 0) + quantity > product.edition.availableQuantity) return error('Limite de estoque atingido.', 409);
+    if (current) current.quantity += quantity;
+    else lines.push({ ...selection, quantity });
     state.carts[owner] = lines;
     saveState(state);
     return new HttpResponse(null, { status: 204 });

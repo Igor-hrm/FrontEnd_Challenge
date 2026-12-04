@@ -31,15 +31,18 @@ const initialNfts: Nft[] = [
   {
     id: 'emerald-ape-042',
     name: 'Emerald Ape #042',
-    collection: 'Series Apes',
+    collection: 'Kurio Apes',
     category: 'Arte digital',
     network: 'Ethereum',
     newRelease: true,
     trending: true,
+    rare: true,
     imageUrl: artwork.emerald,
     editions: [
-      standardEdition('1.19', 8),
-      { id: 'limited', name: 'Limitada', priceEth: '1.49', availableQuantity: 2 },
+      { ...standardEdition('1.19', 8), name: '1/10' },
+      { id: 'early-access', name: '1/10', priceEth: '1.39', availableQuantity: 4 },
+      { id: 'limited', name: '1/50', priceEth: '1.49', availableQuantity: 2 },
+      { id: 'open', name: 'ABERTA', priceEth: '1.19', availableQuantity: 8 },
     ],
   },
   {
@@ -204,8 +207,63 @@ const generatedNfts: Nft[] = additionalNfts.map(({ artwork: artworkName, priceEt
   editions: [standardEdition(priceEth, availableQuantity, compareAtPriceEth)],
 }));
 
+const descriptionByCategory: Record<string, string> = {
+  'Arte digital': 'Uma obra digital de composição autoral, com paleta expressiva e acabamento pensado para colecionadores.',
+  'Colecionáveis': 'Uma peça de coleção que destaca identidade visual, procedência e uma edição limitada dentro do seu universo.',
+  Música: 'Um item colecionável inspirado no universo sonoro da coleção, acompanhado por uma arte digital exclusiva.',
+  Fotografia: 'Uma fotografia digital que reúne luz, cor e composição em uma edição preparada para colecionar.',
+  'Arte 3D': 'Uma escultura digital com formas e volumes desenvolvidos para dar presença à coleção em qualquer galeria.',
+  Generativa: 'Uma composição criada com padrões generativos, em que cores e formas dão a cada edição uma identidade própria.',
+  Jogos: 'Um item digital do universo gamer, pensado para quem quer guardar um símbolo das suas aventuras favoritas.',
+  Assinaturas: 'Um passe digital de acesso que conecta colecionadores às novidades e experiências da comunidade.',
+  Utilidade: 'Um token funcional criado para oferecer acesso e utilidade dentro do ecossistema da coleção.',
+};
+
+const traitsByArtwork: Record<string, string[]> = {
+  [artwork.emerald]: ['Óculos', 'Esmeralda'],
+  [artwork.sage]: ['Chapéu', 'Sálvia'],
+  [artwork.ivory]: ['Casaco', 'Marfim'],
+  [artwork.golden]: ['Fones', 'Dourado'],
+};
+
+const mockReviewSummaries: NonNullable<Nft['reviewSummaries']> = [
+  { author: 'Marina C.', rating: 5, text: 'Arte linda e acabamento incrível. A coleção é muito consistente.', date: '12 de setembro' },
+  { author: 'Rafael P.', rating: 5, text: 'Peça especial, metadados claros e compra simples.', date: '10 de setembro' },
+  { author: 'João M.', rating: 4, text: 'Gostei bastante da arte e da procedência do NFT.', date: '8 de setembro' },
+];
+
+function getDescription(nft: Nft) {
+  if (nft.id === 'emerald-ape-042') {
+    return 'Um colecionável digital 1/50 finalizado à mão da coleção Kurio Editions, verificado na Ethereum.';
+  }
+
+  const artworkDescription = descriptionByCategory[nft.category] ?? 'Uma obra digital criada para quem valoriza arte e colecionáveis.';
+  const editionDescription = nft.rare
+    ? 'Esta peça rara tem disponibilidade reduzida.'
+    : nft.newRelease
+      ? 'Este lançamento chega agora à comunidade.'
+      : nft.trending
+        ? 'Uma edição em destaque entre os colecionadores.'
+        : 'Uma edição selecionada para a comunidade de colecionadores.';
+
+  return `${nft.name} faz parte de ${nft.collection}. ${artworkDescription} ${editionDescription} A obra está registrada na rede ${nft.network}, com procedência verificável e arte digital desbloqueável.`;
+}
+
 // Nine itens por página mantém o catálogo em cinco páginas, no máximo.
-export const nfts: Nft[] = [...initialNfts, ...generatedNfts];
+export const nfts: Nft[] = [...initialNfts, ...generatedNfts].map(nft => ({
+  ...nft,
+  gallery: Array.from({ length: 4 }, () => nft.imageUrl),
+  description: getDescription(nft),
+  tokenId: `#${(nft.id.split('-').slice(-1)[0] ?? '0').padStart(4, '0')}`,
+  attributes: [...(traitsByArtwork[nft.imageUrl] ?? [nft.category]), ...(nft.rare ? ['Raro'] : [])],
+  rating: '4.8',
+  reviewCount: mockReviewSummaries.length,
+  contractAddress: '0x7A42...19E8',
+  creator: 'Nova Sato',
+  royaltyPercent: 5,
+  collectionOrder: Number(nft.id.split('-').slice(-1)[0].replace(/\D/g, '')) || 0,
+  reviewSummaries: mockReviewSummaries,
+}));
 
 if (nfts.length > catalogPageSize * catalogMaxPages) {
   throw new Error(`O catálogo de demonstração pode ter no máximo ${catalogMaxPages} páginas.`);

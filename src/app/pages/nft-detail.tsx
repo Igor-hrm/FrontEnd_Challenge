@@ -1,3 +1,7 @@
+import { NftGallery } from '@/components/nft-detail/nft-gallery';
+import { RelatedNfts } from '@/components/nft-detail/related-nfts';
+import { NftPurchase } from '@/components/nft-detail/nft-purchase';
+import { NftInformation } from '@/components/nft-detail/nft-information';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
 import { isAxiosError } from 'axios';
@@ -53,23 +57,12 @@ export function NftDetailPage() {
   }
 
   return (
-    <Container className="grid gap-6 py-8 md:grid-cols-2">
-      <Link to="/" hash="catalogo" className="justify-self-start text-caption-13-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:col-span-2">
-        Voltar ao catálogo
-      </Link>
-      <img src={data.imageUrl} alt={`Arte de ${data.name}`} width={250} height={250} className="interactive-media-scale aspect-square w-full rounded-2xl" />
-      <div className="grid content-start gap-3 rounded-2xl bg-surface p-5">
-        <h1 className="text-heading-28-bold">{data.name}</h1>
-        <p className="text-body-14-regular-22 text-copy-secondary">{data.collection} · {data.network}</p>
-        <ul aria-label="Edições" className="grid gap-3">
-          {data.editions.map((edition) => (
-            <li key={edition.id} className="grid gap-1 border-t border-border-soft pt-3 text-body-14-regular-22">
-              <span>{edition.name} · <strong className="text-primary">{edition.priceEth} ETH</strong></span>
-              <span className="text-copy-secondary">{edition.availableQuantity ? `Disponíveis: ${edition.availableQuantity}` : 'Edição esgotada'}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <Container className="grid gap-6 py-8 md:grid-cols-2 xl:gap-8">
+      <nav aria-label="Caminho da página" className="md:col-span-2"><ol className="flex items-center gap-2 text-body-14-bold-16"><li><Link to="/" className="text-foreground hover:text-primary">Início</Link></li><li aria-hidden="true">/</li><li><Link to="/mercado" className="text-foreground hover:text-primary">Mercado</Link></li></ol></nav>
+      <NftGallery key={data.id} nft={data} />
+      <NftPurchase key={data.id} nft={data} />
+      <NftInformation nft={data} />
+      <RelatedNfts nft={data} />
     </Container>
   );
 }

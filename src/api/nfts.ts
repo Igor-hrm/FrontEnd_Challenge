@@ -20,6 +20,17 @@ export interface NftUpdatedEvent {
 }
 
 export interface Nft {
+  gallery?: string[];
+  description?: string;
+  tokenId?: string;
+  attributes?: string[];
+  rating?: string;
+  reviewCount?: number;
+  contractAddress?: string;
+  creator?: string;
+  royaltyPercent?: number;
+  reviewSummaries?: Array<{ author: string; rating: number; text: string; date: string }>;
+  collectionOrder?: number;
   id: string;
   name: string;
   collection: string;

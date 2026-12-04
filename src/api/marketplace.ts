@@ -13,6 +13,7 @@ export interface CartLine {
 }
 
 export interface CartSelection {
+  quantity?: number;
   nftId: string;
   editionId: string;
 }
