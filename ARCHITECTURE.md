@@ -16,7 +16,9 @@ O TanStack Router valida busca, filtros, ordenação e paginação na URL. A cha
 
 As respostas do catálogo incluem as facetas e a faixa de preço calculadas sobre todos os itens. Mudanças de filtros reiniciam a página; estados vazios e erros são apresentados pela interface.
 
-Os cards mostram o preço atual e, quando houver desconto, o `compareAtPriceEth` riscado. A quantidade em estoque continua nos detalhes e nas regras de compra, sem ocupar espaço no card. O helper das fixtures limita os descontos a 40%, e o padrão confere o frame Marketplace no Figma.
+Os detalhes são abertos pela rota `/mercado/nfts/$id`, então Mercado permanece ativo ao navegar do catálogo da Home. A rota antiga `/nfts/$id` redireciona para a nova via TanStack Router.
+
+Os cards mostram o preço atual e, quando houver desconto, o `compareAtPriceEth` riscado. A quantidade em estoque continua nos detalhes e nas regras de compra, sem ocupar espaço no card. O helper das fixtures limita os descontos a 40%, e o padrão confere o frame Marketplace no Figma. A rota `/mercado` reutiliza o mesmo catálogo, com filtros na URL e controles próprios de busca e filtro em mobile; a Home mantém o banner e os destaques.
 
 Imagens e ícones fora de botões podem reutilizar a classe `interactive-media-scale`; ícones dentro de controles `Button` recebem aumento pelo seletor compartilhado. Imagens crescem 10%, botões e seus ícones crescem 5%, e o toque também ativa o efeito em telas sem hover. A preferência por movimento reduzido remove a transição, mantendo a resposta visual.
 

@@ -32,7 +32,7 @@ export function NftCard({ nft }: { nft: Nft }) {
   return (
     <article className="group relative rounded-xl focus-within:z-10">
       <Link
-        to="/nfts/$id"
+        to="/mercado/nfts/$id"
         params={{ id: nft.id }}
         aria-label={`Ver detalhes de ${nft.name}`}
         className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -93,7 +93,7 @@ export function NftCard({ nft }: { nft: Nft }) {
           <ShoppingCart size={17} aria-hidden="true" />
         </Button>
         <Button asChild variant="ghost" size="icon" className="size-9 rounded-full bg-surface hover:bg-primary/10" title="Ver detalhes">
-          <Link to="/nfts/$id" params={{ id: nft.id }} aria-label={`Ver detalhes de ${nft.name}`}><Eye size={17} aria-hidden="true" /></Link>
+          <Link to="/mercado/nfts/$id" params={{ id: nft.id }} aria-label={`Ver detalhes de ${nft.name}`}><Eye size={17} aria-hidden="true" /></Link>
         </Button>
       </div>
       {(favoriteAction.isSuccess || cartAction.addItem.isSuccess) && <span role="status" className="sr-only">{cartAction.addItem.isSuccess ? `${nft.name} adicionado ao carrinho.` : `${nft.name} atualizado nos favoritos.`}</span>}

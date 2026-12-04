@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -22,6 +22,8 @@ const sortOptions = [
   { label: 'Nome', value: 'name' },
 ] as const;
 
+type CatalogRoute = '/' | '/mercado';
+
 function CatalogSort({ search, onChange }: { search: CatalogSearch; onChange: (patch: CatalogSearch) => void }) {
   return (
     <label className="flex flex-wrap items-center gap-1 text-caption-12-regular-16 text-copy-secondary">
@@ -37,9 +39,9 @@ function CatalogSort({ search, onChange }: { search: CatalogSearch; onChange: (p
   );
 }
 
-export function Catalog() {
-  const search = useSearch({ from: '/' });
-  const navigate = useNavigate({ from: '/' });
+export function Catalog({ route = '/' }: { route?: CatalogRoute }) {
+  const search = useSearch({ from: route });
+  const navigate = useNavigate({ from: route });
   const filtersDialog = useRef<HTMLDialogElement>(null);
   const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ['nfts', search],
@@ -50,11 +52,17 @@ export function Catalog() {
   const lastPage = Math.max(1, Math.ceil((data?.total ?? 0) / catalogPageSize));
 
   function updateFilters(patch: CatalogSearch) {
-    void navigate({ to: '/', search: (previous) => ({ ...previous, ...patch, page: undefined }), resetScroll: false });
+    void navigate({ to: route, search: (previous) => ({ ...previous, ...patch, page: undefined }), resetScroll: false });
   }
 
   function clearFilters() {
-    void navigate({ to: '/', search: { tab: search.tab, sort: search.sort }, resetScroll: false });
+    void navigate({ to: route, search: { tab: search.tab, sort: search.sort }, resetScroll: false });
+  }
+
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = String(new FormData(event.currentTarget).get('q') ?? '').trim();
+    updateFilters({ q: query || undefined });
   }
 
   const hasFilters = Boolean(search.q || search.category || search.network || search.minPrice || search.maxPrice);
@@ -65,9 +73,32 @@ export function Catalog() {
   return (
     <section id="catalogo" aria-labelledby="catalog-title" className="grid scroll-mt-6 gap-5 lg:grid-cols-[minmax(12rem,0.29fr)_1fr] xl:grid-cols-[310px_minmax(0,1fr)] xl:gap-12">
       <h2 id="catalog-title" className="sr-only">Catálogo de NFTs</h2>
+      {route === '/mercado' && (
+        <div className="flex gap-2 md:hidden">
+          <form role="search" onSubmit={submitSearch} className="flex min-w-0 flex-1 items-center gap-1 rounded-[10px] bg-surface px-2">
+            <input
+              key={search.q}
+              name="q"
+              type="search"
+              aria-label="Buscar NFTs no mercado"
+              placeholder="Explorar NFTs"
+              defaultValue={search.q}
+              maxLength={100}
+              className="h-11 min-w-0 flex-1 rounded-sm bg-transparent px-2 text-body-14-medium-20 placeholder:text-copy-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            />
+            <Button type="submit" variant="ghost" size="icon" aria-label="Buscar NFTs">
+              <img src="/icons/header/mobile-search.svg" alt="" aria-hidden="true" className="size-[22px]" />
+            </Button>
+          </form>
+          <Button type="button" variant="outline" className="h-11 shrink-0 px-3" aria-haspopup="dialog" onClick={() => filtersDialog.current?.showModal()}>
+            <img src="/icons/header/mobile-filter.svg" alt="" aria-hidden="true" className="size-5" />
+            Filtros
+          </Button>
+        </div>
+      )}
       <aside aria-label="Filtros do catálogo" className="hidden lg:grid lg:content-start lg:gap-5 xl:gap-6">
         <CatalogFilters search={search} data={data} onChange={updateFilters} />
-        <Link to="/nfts/$id" params={{ id: 'sage-nomad-009' }} className="block overflow-hidden rounded-md bg-surface-dark text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link to="/mercado/nfts/$id" params={{ id: 'sage-nomad-009' }} className="block overflow-hidden rounded-md bg-surface-dark text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <p className="p-2 text-caption-12-bold text-primary">NFT em destaque</p>
           <img src="/nfts/sage.png" alt="Arte de Sage Nomad" width={250} height={250} loading="lazy" className="interactive-media-scale w-full" />
         </Link>
@@ -146,14 +177,14 @@ export function Catalog() {
           <nav aria-label="Paginação do catálogo" className="mt-6 flex flex-wrap justify-end gap-2">
             {page > 1 && (
               <Button asChild variant="outline" size="icon">
-                <Link to="/" search={(previous) => ({ ...previous, page: page - 1 === 1 ? undefined : page - 1 })} hash="catalogo" aria-label="Página anterior">
+                <Link to={route} search={(previous) => ({ ...previous, page: page - 1 === 1 ? undefined : page - 1 })} hash="catalogo" aria-label="Página anterior">
                   <ChevronLeft size={18} aria-hidden="true" />
                 </Link>
               </Button>
             )}
             {Array.from({ length: lastPage }, (_, index) => index + 1).map((number) => (
               <Button key={number} asChild variant={number === page ? 'primary' : 'outline'} size="icon">
-                <Link to="/" search={(previous) => ({ ...previous, page: number === 1 ? undefined : number })} hash="catalogo" aria-label={`Página ${number}`} aria-current={number === page ? 'page' : undefined}>
+                <Link to={route} search={(previous) => ({ ...previous, page: number === 1 ? undefined : number })} hash="catalogo" aria-label={`Página ${number}`} aria-current={number === page ? 'page' : undefined}>
                   {number}
                 </Link>
               </Button>

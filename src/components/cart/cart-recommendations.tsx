@@ -46,7 +46,7 @@ export function CartRecommendations() {
             const edition = nft.editions[0];
             return (
               <li key={nft.id} className="min-w-0 rounded-sm bg-surface p-3">
-                <Link to="/nfts/$id" params={{ id: nft.id }} aria-label={`Ver detalhes de ${nft.name}`} className="group block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Link to="/mercado/nfts/$id" params={{ id: nft.id }} aria-label={`Ver detalhes de ${nft.name}`} className="group block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <img src={nft.imageUrl} alt={`Arte de ${nft.name}`} width={220} height={220} loading="lazy" className="interactive-media-scale aspect-square w-full rounded-[12px] object-cover" />
                   <span className="mt-3 block truncate text-caption-12-regular-16 group-hover:text-primary">{nft.name}</span>
                   <span className="mt-1 block text-caption-12-regular-16 text-primary">{edition?.priceEth ?? '—'} ETH</span>

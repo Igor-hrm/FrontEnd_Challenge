@@ -54,8 +54,11 @@ function CartLineItem({ line, busy, onRemove, onChangeQuantity }: Omit<CartItems
   const lineTotal = `${hundredths / 100n}.${(hundredths % 100n).toString().padStart(2, '0')}`;
 
   return (
-    <li className="grid h-[clamp(88px,24.15vw,100px)] min-[414px]:h-[100px] grid-cols-[27.93%_minmax(0,1fr)] overflow-hidden rounded-[14px] bg-surface shadow-[0_6px_20px_rgba(10,6,4,0.45)] lg:h-[70px] lg:grid-cols-[250px_77px_75px_87px_24px] lg:items-center lg:justify-between lg:gap-0 lg:rounded-none lg:pr-6 lg:shadow-none">
-      <Link to="/nfts/$id" params={{ id: line.nft.id }} aria-label={`Ver ${line.nft.name}`} className="group block h-full min-w-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:flex lg:items-center lg:gap-4">
+    <li className="grid h-[clamp(88px,24.15vw,100px)] min-[414px]:h-[100px] grid-cols-[27.93%_minmax(0,1fr)] overflow-hidden rounded-[14px] bg-surface shadow-[0_6px_20px_rgba(10,6,4,0.45)] lg:h-[70px] lg:grid-cols-[24px_250px_77px_75px_87px] lg:items-center lg:justify-between lg:gap-0 lg:rounded-none lg:pr-6 lg:shadow-none">
+      <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${line.nft.name} do carrinho`} disabled={busy} onClick={() => onRemove(line)} className="hidden size-6 text-copy-secondary hover:text-primary lg:grid">
+        <img src="/icons/cart-delete.svg" alt="" width={18} height={20} aria-hidden="true" />
+      </Button>
+      <Link to="/mercado/nfts/$id" params={{ id: line.nft.id }} aria-label={`Ver ${line.nft.name}`} className="group block h-full min-w-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:flex lg:items-center lg:gap-4">
         <img src={line.nft.imageUrl} alt={`Arte de ${line.nft.name}`} width={100} height={100} className="interactive-media-scale size-full object-cover lg:size-[70px] lg:shrink-0 lg:rounded-[6px]" />
         <div className="hidden min-w-0 space-y-1 lg:block">
           <p className="truncate text-[16px] font-bold leading-4 group-hover:text-primary">{line.nft.name}</p>
@@ -64,7 +67,7 @@ function CartLineItem({ line, busy, onRemove, onChangeQuantity }: Omit<CartItems
       </Link>
 
       <div className="relative min-w-0 px-2 pt-2 lg:hidden">
-        <Link to="/nfts/$id" params={{ id: line.nft.id }} className="block max-w-[calc(100%-4.5rem)] truncate text-[15px] font-bold leading-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{line.nft.name}</Link>
+        <Link to="/mercado/nfts/$id" params={{ id: line.nft.id }} className="block max-w-[calc(100%-4.5rem)] truncate text-[15px] font-bold leading-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{line.nft.name}</Link>
         <p className="mt-0.5 truncate text-caption-12-regular-16 text-copy-secondary">Edição: {line.edition.name}</p>
         <p className="absolute bottom-2 left-2 text-body-large-18-bold-16 text-primary">{line.edition.priceEth} ETH</p>
         <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -75,16 +78,14 @@ function CartLineItem({ line, busy, onRemove, onChangeQuantity }: Omit<CartItems
       <span className="hidden whitespace-nowrap text-[16px] font-bold leading-4 text-[#cfb28c] lg:block">{line.edition.priceEth} ETH</span>
       <div className="hidden lg:block"><QuantityControl line={line} busy={busy} onChangeQuantity={onChangeQuantity} /></div>
       <strong className="hidden text-[16px] font-bold leading-4 text-primary lg:block">{lineTotal} ETH</strong>
-      <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${line.nft.name} do carrinho`} disabled={busy} onClick={() => onRemove(line)} className="hidden size-6 text-copy-secondary hover:text-primary lg:grid">
-        <img src="/icons/cart-delete.svg" alt="" width={18} height={20} aria-hidden="true" />
-      </Button>
     </li>
   );
 }
 
 function CartItemSkeleton({ index }: { index: number }) {
   return (
-    <li aria-hidden="true" className={`grid h-[clamp(88px,24.15vw,100px)] min-[414px]:h-[100px] grid-cols-[27.93%_minmax(0,1fr)] overflow-hidden rounded-[14px] bg-surface shadow-[0_6px_20px_rgba(10,6,4,0.45)] lg:h-[70px] lg:grid-cols-[250px_77px_75px_87px_24px] lg:items-center lg:justify-between lg:gap-0 lg:rounded-none lg:pr-6 lg:shadow-none ${index === 3 ? 'lg:hidden' : ''}`}>
+    <li aria-hidden="true" className={`grid h-[clamp(88px,24.15vw,100px)] min-[414px]:h-[100px] grid-cols-[27.93%_minmax(0,1fr)] overflow-hidden rounded-[14px] bg-surface shadow-[0_6px_20px_rgba(10,6,4,0.45)] lg:h-[70px] lg:grid-cols-[24px_250px_77px_75px_87px] lg:items-center lg:justify-between lg:gap-0 lg:rounded-none lg:pr-6 lg:shadow-none ${index === 3 ? 'lg:hidden' : ''}`}>
+      <Skeleton className="hidden size-6 lg:block" />
       <div className="flex h-full min-w-0 items-center gap-4 lg:w-[250px]">
         <Skeleton className="size-full lg:size-[70px] lg:shrink-0" />
         <div className="hidden min-w-0 flex-1 gap-2 lg:grid"><Skeleton className="h-4 w-4/5" /><Skeleton className="h-4 w-3/5" /></div>

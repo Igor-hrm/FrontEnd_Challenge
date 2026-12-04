@@ -13,7 +13,7 @@ import { useMinimumVisibleLoading } from '@/hooks/use-minimum-visible-loading';
 import { PageMessage } from './page-message';
 
 export function NftDetailPage() {
-  const { id } = useParams({ from: '/nfts/$id' });
+  const { id } = useParams({ from: '/mercado/nfts/$id' });
   const { data, error, isPending, refetch } = useQuery({
     queryKey: ['nft', id],
     queryFn: ({ signal }) => getNft(id, signal),

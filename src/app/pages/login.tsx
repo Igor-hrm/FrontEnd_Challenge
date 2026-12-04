@@ -5,7 +5,7 @@ import { Container } from '@/components/layout/container';
 
 const demoAccounts = [
   { id: 'demo-aurora', name: 'Aurora' },
-  { id: 'demo-caio', name: 'Caio' },
+  { id: 'demo-caio', name: 'Igor' },
 ] as const;
 
 export function LoginPage() {
