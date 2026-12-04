@@ -52,10 +52,12 @@ export function Catalog({ route = '/' }: { route?: CatalogRoute }) {
   const lastPage = Math.max(1, Math.ceil((data?.total ?? 0) / catalogPageSize));
 
   function updateFilters(patch: CatalogSearch) {
+    filtersDialog.current?.close();
     void navigate({ to: route, search: (previous) => ({ ...previous, ...patch, page: undefined }), resetScroll: false });
   }
 
   function clearFilters() {
+    filtersDialog.current?.close();
     void navigate({ to: route, search: { tab: search.tab, sort: search.sort }, resetScroll: false });
   }
 

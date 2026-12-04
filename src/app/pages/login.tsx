@@ -145,10 +145,10 @@ function AccountPage({ mode, returnTo }: AuthPageProps) {
     : 'Entre para gerenciar sua carteira, coleção e perfil de criador.';
 
   return (
-    <div className="fixed inset-0 z-50 grid overflow-y-auto bg-[#140D0A] text-[#F3E9DD] md:place-items-center md:bg-transparent md:px-4 md:py-6">
+    <div className="fixed inset-0 z-50 overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[#140D0A] text-[#F3E9DD] md:grid md:place-items-center md:bg-transparent md:px-4 md:py-6">
       <section
         aria-label={isRegister ? 'Criar conta' : 'Entrar na Kurio'}
-        className={`relative mx-auto flex min-h-svh w-full max-w-[414px] flex-col overflow-hidden rounded-[40px] bg-[#140D0A] px-7 pb-6 pt-[128px] md:min-h-0 md:w-[500px] md:max-w-[500px] md:rounded-[10px] md:bg-[#24150F] md:px-20 md:pb-[26px] md:pt-0 ${isRegister ? 'md:min-h-[656px]' : 'md:min-h-[600px]'}`}
+        className={`relative mx-auto flex h-max min-h-svh w-full max-w-[414px] flex-col overflow-visible rounded-[40px] bg-[#140D0A] px-7 pb-[calc(24px+env(safe-area-inset-bottom))] pt-[128px] md:h-auto md:min-h-0 md:w-[500px] md:max-w-[500px] md:overflow-hidden md:rounded-[10px] md:bg-[#24150F] md:px-20 md:pb-[26px] md:pt-0 ${isRegister ? 'md:min-h-[656px]' : 'md:min-h-[600px]'}`}
       >
         <button
           type="button"
