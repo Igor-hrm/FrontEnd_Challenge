@@ -6,7 +6,7 @@ test('detail supports direct access, editions, quantity and cart', async ({ page
   await page.getByRole('button', { name: 'Ver imagem 3' }).click();
   await expect(page.getByRole('button', { name: 'Ver imagem 3' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: '1/50', exact: true }).click();
-  await expect(page.getByText('1.49 ETH', { exact: true })).toBeVisible();
+  await expect(page.getByText('1.49 ETH', { exact: true }).filter({ visible: true })).toBeVisible();
   await page.getByRole('button', { name: 'Aumentar quantidade' }).click();
   await expect(page.getByRole('button', { name: 'Aumentar quantidade' })).toBeDisabled();
   await page.getByRole('button', { name: /Comprar/ }).click();

@@ -97,7 +97,7 @@ export function HomeFooter() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 px-5 pt-8 pb-[30px] sm:grid-cols-2 md:grid-cols-2 md:px-8 lg:grid-cols-4 xl:grid-cols-[179px_179px_179px_228px] xl:justify-between">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 px-5 pt-8 pb-[30px] sm:grid-cols-2 md:grid-cols-2 md:px-8 lg:grid-cols-4 xl:grid-cols-[179px_179px_179px_280px] xl:justify-between">
         {linkColumns.map((column) => (
           <nav key={column.title} aria-label={column.title} className="grid content-start gap-2">
           <h2 className="text-body-large-18-bold-16">{column.title}</h2>
@@ -125,7 +125,7 @@ export function HomeFooter() {
             </ul>
           </section>
           <section aria-labelledby="wallets-title" className="grid gap-2">
-            <h2 id="wallets-title" className="text-body-large-18-bold-16">Carteiras compatíveis</h2>
+            <h2 id="wallets-title" className="whitespace-normal text-body-large-18-bold-16 sm:whitespace-nowrap">Carteiras compatíveis</h2>
             <div className="flex flex-wrap items-center justify-center gap-x-1 rounded-md border border-border-soft px-2 py-1 text-center text-tiny-9-bold tracking-[0.1px] uppercase text-primary">
               <span>MetaMask</span><span aria-hidden="true">·</span><span>WalletConnect</span><span aria-hidden="true">·</span><span>Coinbase</span>
             </div>

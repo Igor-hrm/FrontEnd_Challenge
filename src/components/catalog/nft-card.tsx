@@ -37,24 +37,24 @@ export function NftCard({ nft }: { nft: Nft }) {
         aria-label={`Ver detalhes de ${nft.name}`}
         className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <div className="relative rounded-2xl bg-surface p-2 xl:rounded-sm xl:p-1">
-          <div className="overflow-hidden rounded-[inherit]">
+        <div className="relative flex aspect-square items-start rounded-2xl bg-surface p-1 pt-3 xl:aspect-auto xl:h-[300px] xl:items-center xl:rounded-sm xl:pt-1">
+          <div className="h-full w-full overflow-hidden rounded-[inherit]">
             <img
               src={nft.imageUrl}
               alt={`Arte de ${nft.name}`}
               width={250}
               height={250}
               loading="lazy"
-              className="interactive-media-scale aspect-square w-full rounded-[inherit] object-cover"
+              className="interactive-media-scale size-full rounded-[inherit] object-cover"
             />
           </div>
           {nft.rare && <span className="absolute left-1 top-0 flex h-[29px] w-20 items-center justify-start bg-primary px-3 text-body-14-medium-16 uppercase text-ink">Raro</span>}
         </div>
-        <h3 className="mt-2 break-words text-caption-13-medium group-hover:text-primary md:text-body-14-medium-20">{nft.name}</h3>
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <p className="text-body-large-18-bold-16 text-primary">{edition?.priceEth ?? '—'} ETH</p>
+        <h3 className="mt-2 break-words text-caption-13-medium group-hover:text-primary xl:mt-3 xl:text-body-14-medium-16">{nft.name}</h3>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 xl:mt-3">
+          <p className="shrink-0 whitespace-nowrap text-body-large-18-bold-16 text-primary">{edition?.priceEth ?? '—'} ETH</p>
           {edition?.compareAtPriceEth && (
-            <del className="text-body-large-18-regular text-copy-secondary">{edition.compareAtPriceEth} ETH</del>
+            <del className="whitespace-nowrap text-body-large-18-regular text-copy-secondary">{edition.compareAtPriceEth} ETH</del>
           )}
         </div>
       </Link>

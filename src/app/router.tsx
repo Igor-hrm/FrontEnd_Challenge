@@ -6,6 +6,8 @@ import { NftDetailPage } from './pages/nft-detail';
 import { FavoritesPage } from './pages/favorites';
 import { LoginPage } from './pages/login';
 import { PageMessage } from './pages/page-message';
+import { CartPage } from './pages/cart';
+import { PaymentPage } from './pages/payment';
 
 function NotFoundPage() {
   return (
@@ -38,11 +40,25 @@ const favoritesRoute = createRoute({
   component: FavoritesPage,
 });
 
+const cartRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/carrinho',
+  component: CartPage,
+});
+
+const paymentRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/pagamento',
+  component: PaymentPage,
+});
+
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/entrar',
   validateSearch: (input: Record<string, unknown>) => ({
-    retorno: input.retorno === '/favoritos' ? '/favoritos' as const : '/' as const,
+    retorno: input.retorno === '/favoritos' ? '/favoritos' as const
+      : input.retorno === '/carrinho' ? '/carrinho' as const
+        : input.retorno === '/pagamento' ? '/pagamento' as const : '/' as const,
   }),
   component: LoginPage,
 });
@@ -77,7 +93,7 @@ const learnRoute = createRoute({
   ),
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, nftRoute, favoritesRoute, loginRoute, marketRoute, creatorsRoute, learnRoute]);
+const routeTree = rootRoute.addChildren([homeRoute, nftRoute, favoritesRoute, cartRoute, paymentRoute, loginRoute, marketRoute, creatorsRoute, learnRoute]);
 
 export const router = createRouter({
   routeTree,

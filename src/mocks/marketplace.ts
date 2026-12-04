@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
-import type { AccountSession, CartSelection } from '@/api/marketplace';
+import type { AccountSession, CartCoupon, CartSelection } from '@/api/marketplace';
+import { ethToWei } from '@/api/catalog-search';
 import { nfts } from './fixtures/nfts';
 
 const storageKey = 'kurio:mock-marketplace:v1';
@@ -16,11 +17,19 @@ interface MarketplaceState {
   session: AccountSession | null;
   favorites: Record<string, string[]>;
   carts: Record<string, StoredLine[]>;
+  coupons: Record<string, CartCoupon>;
 }
 
 function readState(): MarketplaceState {
   const saved = localStorage.getItem(storageKey);
-  return saved ? JSON.parse(saved) as MarketplaceState : { session: null, favorites: {}, carts: {} };
+  if (!saved) return { session: null, favorites: {}, carts: {}, coupons: {} };
+  const state = JSON.parse(saved) as Partial<MarketplaceState>;
+  return {
+    session: state.session ?? null,
+    favorites: state.favorites ?? {},
+    carts: state.carts ?? {},
+    coupons: state.coupons ?? {},
+  };
 }
 
 function saveState(state: MarketplaceState) {
@@ -74,6 +83,15 @@ function cartOwner(request: Request, state: MarketplaceState) {
   return request.headers.has('Authorization') ? getSession(request, state)?.account.id : 'guest';
 }
 
+const networkFeeWei = ethToWei('0.016');
+
+function formatEth(value: bigint) {
+  const scale = 10n ** 18n;
+  const whole = value / scale;
+  const fraction = (value % scale).toString().padStart(18, '0').replace(/0+$/, '');
+  return fraction ? `${whole}.${fraction}` : whole.toString();
+}
+
 export const marketplaceHandlers = [
   http.get('/api/session', () => HttpResponse.json(readState().session)),
   http.post('/api/session', async ({ request }) => {
@@ -113,6 +131,26 @@ export const marketplaceHandlers = [
     });
     return HttpResponse.json(lines);
   }),
+  http.get('/api/cart/summary', ({ request }) => {
+    const state = readState();
+    const owner = cartOwner(request, state);
+    if (!owner) return error('Sessão inválida.', 401);
+    const lines = state.carts[owner] ?? [];
+    const subtotal = lines.reduce((sum, line) => {
+      const product = findEdition(line);
+      return sum + (product ? ethToWei(product.edition.priceEth) * BigInt(line.quantity) : 0n);
+    }, 0n);
+    const coupon = state.coupons[owner] ?? null;
+    const discount = coupon ? subtotal * BigInt(coupon.discountPercent) / 100n : 0n;
+    const total = subtotal - discount + (lines.length ? networkFeeWei : 0n);
+    return HttpResponse.json({
+      subtotalEth: formatEth(subtotal),
+      discountEth: formatEth(discount),
+      networkFeeEth: formatEth(lines.length ? networkFeeWei : 0n),
+      totalEth: formatEth(total),
+      coupon,
+    });
+  }),
   http.post('/api/cart/items', async ({ request }) => {
     const body = await request.json() as Partial<CartSelection> | null;
     if (typeof body?.nftId !== 'string' || typeof body.editionId !== 'string') return error('Edição inválida.', 400);
@@ -134,12 +172,54 @@ export const marketplaceHandlers = [
     saveState(state);
     return new HttpResponse(null, { status: 204 });
   }),
+  http.patch('/api/cart/items', async ({ request }) => {
+    const body = await request.json() as (CartSelection & { quantity?: number }) | null;
+    if (typeof body?.nftId !== 'string' || typeof body.editionId !== 'string' || !Number.isSafeInteger(body.quantity) || (body.quantity ?? 0) < 1) {
+      return error('Quantidade inválida.', 400);
+    }
+    const selection = { nftId: body.nftId, editionId: body.editionId };
+    const state = readState();
+    const owner = cartOwner(request, state);
+    if (!owner) return error('Sessão inválida.', 401);
+    const product = findEdition(selection);
+    if (!product) return error('Edição não encontrada.', 404);
+    if ((body.quantity ?? 0) > product.edition.availableQuantity) return error('Limite de estoque atingido.', 409);
+    const line = (state.carts[owner] ?? []).find((item) => sameEdition(item, selection));
+    if (!line) return error('Este NFT não está no carrinho.', 404);
+    line.quantity = body.quantity!;
+    saveState(state);
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.delete('/api/cart/items/:nftId/:editionId', ({ request, params }) => {
     const state = readState();
     const owner = cartOwner(request, state);
     if (!owner) return error('Sessão inválida.', 401);
     const selection = { nftId: String(params.nftId), editionId: String(params.editionId) };
     state.carts[owner] = (state.carts[owner] ?? []).filter((line) => !sameEdition(line, selection));
+    saveState(state);
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.post('/api/cart/coupon', async ({ request }) => {
+    const body = await request.json() as { code?: unknown } | null;
+    if (typeof body?.code !== 'string' || !body.code.trim()) return error('Digite um código promocional.', 400);
+    const code = body.code.trim().toUpperCase();
+    if (code === 'EXPIRADO' || code === 'EXPIRED') return error('Este cupom expirou.', 410);
+    const discounts: Record<string, number> = { KURIO10: 10, LANCAMENTO: 5 };
+    if (!discounts[code]) return error('Código promocional inválido.', 400);
+    const state = readState();
+    const owner = cartOwner(request, state);
+    if (!owner) return error('Sessão inválida.', 401);
+    if (!(state.carts[owner] ?? []).length) return error('Adicione um NFT antes de aplicar um cupom.', 409);
+    const coupon = { code, discountPercent: discounts[code] };
+    state.coupons[owner] = coupon;
+    saveState(state);
+    return HttpResponse.json(coupon);
+  }),
+  http.delete('/api/cart/coupon', ({ request }) => {
+    const state = readState();
+    const owner = cartOwner(request, state);
+    if (!owner) return error('Sessão inválida.', 401);
+    delete state.coupons[owner];
     saveState(state);
     return new HttpResponse(null, { status: 204 });
   }),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -11,16 +11,41 @@ const rotationInterval = 5_000;
 
 export function HomeHero() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isInteracting, setIsInteracting] = useState(false);
+  const pointerStart = useRef<{ id: number; x: number; y: number } | null>(null);
   const activeSlide = slides[activeIndex];
   const nextSlide = slides[(activeIndex + 1) % slides.length];
 
   useEffect(() => {
-    const timer = window.setInterval(
+    if (isInteracting) return;
+    const timer = window.setTimeout(
       () => setActiveIndex((index) => (index + 1) % slides.length),
       rotationInterval,
     );
-    return () => window.clearInterval(timer);
-  }, []);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, isInteracting]);
+
+  function startSwipe(event: PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    pointerStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    setIsInteracting(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function finishSwipe(event: PointerEvent<HTMLDivElement>, shouldChangeSlide: boolean) {
+    const start = pointerStart.current;
+    if (!start || start.id !== event.pointerId) return;
+
+    pointerStart.current = null;
+    setIsInteracting(false);
+
+    if (!shouldChangeSlide) return;
+    const distanceX = event.clientX - start.x;
+    const distanceY = event.clientY - start.y;
+    if (Math.abs(distanceX) < 48 || Math.abs(distanceX) <= Math.abs(distanceY)) return;
+
+    setActiveIndex(index => (index + (distanceX < 0 ? 1 : slides.length - 1)) % slides.length);
+  }
 
   return (
     <section
@@ -49,7 +74,14 @@ export function HomeHero() {
         </Button>
       </div>
 
-      <div className="relative self-start md:self-center">
+      <div
+        className="relative self-start touch-pan-y md:self-center"
+        role="group"
+        aria-label="Destaques. Deslize para trocar a imagem."
+        onPointerDown={startSwipe}
+        onPointerUp={event => finishSwipe(event, true)}
+        onPointerCancel={event => finishSwipe(event, false)}
+      >
         <img
           src={activeSlide.src}
           alt={activeSlide.alt}
