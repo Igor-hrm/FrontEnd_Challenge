@@ -11,3 +11,4 @@ test-results/
 *.tsbuildinfo
 tmp/
 CHANGELOG.txt
+/output/pdf/Kurio-escopo.pdf
