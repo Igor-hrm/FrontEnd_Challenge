@@ -1,6 +1,7 @@
 import { useRef, type FormEvent } from 'react';
 import { Heart } from 'lucide-react';
 import { Link, useMatch, useNavigate } from '@tanstack/react-router';
+import { useAccount } from '@/hooks/use-marketplace';
 import { Button } from './ui/button';
 
 interface HeaderProps {
@@ -34,9 +35,12 @@ function CartIcon({ count, mobile = false }: { count: number; mobile?: boolean }
 }
 
 export function Header({ cartCount = 0 }: HeaderProps) {
+  const account = useAccount();
   const cartLabel = `Carrinho de compras, ${cartCount} ${cartCount === 1 ? 'item' : 'itens'}`;
   const home = useMatch({ from: '/', shouldThrow: false });
   const cartPage = useMatch({ from: '/carrinho', shouldThrow: false });
+  const marketPage = useMatch({ from: '/mercado', shouldThrow: false });
+  const marketNftPage = useMatch({ from: '/mercado/nfts/$id', shouldThrow: false });
   const navigate = useNavigate({ from: '/' });
   const desktopSearch = useRef<HTMLDetailsElement>(null);
 
@@ -45,7 +49,7 @@ export function Header({ cartCount = 0 }: HeaderProps) {
     const q = String(new FormData(event.currentTarget).get('q') ?? '').trim();
     if (desktopSearch.current) desktopSearch.current.open = false;
     void navigate({
-      to: '/',
+      to: marketPage || marketNftPage ? '/mercado' : '/',
       search: (previous) => ({ ...previous, q: q || undefined, page: undefined }),
       hash: 'catalogo',
     });
@@ -91,9 +95,9 @@ export function Header({ cartCount = 0 }: HeaderProps) {
               <Link
                 key={to}
                 to={to}
-                activeOptions={{ exact: true, includeSearch: false }}
-                data-active={cartPage && to === '/mercado' ? 'true' : undefined}
-                className={`${focusRing} site-nav-link group relative grid h-full place-items-center whitespace-nowrap text-body-large-16-regular-16 ${cartPage && to === '/mercado' ? 'text-primary' : 'text-foreground'} hover:text-primary aria-[current=page]:text-primary motion-safe:transition-colors`}
+                activeOptions={{ exact: to !== '/mercado', includeSearch: false }}
+                data-active={(cartPage || marketNftPage) && to === '/mercado' ? 'true' : undefined}
+                className={`${focusRing} site-nav-link group relative grid h-full place-items-center whitespace-nowrap text-body-large-16-regular-16 ${(cartPage || marketNftPage) && to === '/mercado' ? 'text-primary' : 'text-foreground'} hover:text-primary aria-[current=page]:text-primary motion-safe:transition-colors`}
               >
                 <span className="motion-safe:transition-transform motion-safe:group-hover:scale-105">{label}</span>
               </Link>
@@ -122,10 +126,10 @@ export function Header({ cartCount = 0 }: HeaderProps) {
             <Button asChild variant="ghost" size="icon" aria-label={cartLabel} className="h-[35px] w-[26px]">
               <Link to="/carrinho"><CartIcon count={cartCount} /></Link>
             </Button>
-            <Button asChild size="sm" className="h-[35px] w-[100px] rounded-[6px]">
+            <Button asChild size="sm" className="ml-[10px] xl:ml-0 h-[35px] min-w-[100px] rounded-[6px] px-3">
               <Link to="/entrar" search={{ retorno: '/' }}>
                 <HeaderIcon name="desktop-login" />
-                Entrar
+                {account.data ? `Olá, ${account.data.account.name}` : 'Entrar'}
               </Link>
             </Button>
           </div>

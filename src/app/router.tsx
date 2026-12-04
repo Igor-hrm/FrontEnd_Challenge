@@ -1,4 +1,4 @@
-import { createRootRoute, createRoute, createRouter, Link } from '@tanstack/react-router';
+import { createRootRoute, createRoute, createRouter, Link, redirect } from '@tanstack/react-router';
 import { validateCatalogSearch } from '@/api/catalog-search';
 import { App } from './App';
 import { HomePage } from './pages/home';
@@ -8,6 +8,7 @@ import { LoginPage } from './pages/login';
 import { PageMessage } from './pages/page-message';
 import { CartPage } from './pages/cart';
 import { PaymentPage } from './pages/payment';
+import { MarketPage } from './pages/market';
 
 function NotFoundPage() {
   return (
@@ -30,8 +31,17 @@ const homeRoute = createRoute({
 
 const nftRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/nfts/$id',
+  path: '/mercado/nfts/$id',
   component: NftDetailPage,
+});
+
+const legacyNftRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/nfts/$id',
+  beforeLoad: ({ params }) => {
+    throw redirect({ to: '/mercado/nfts/$id', params });
+  },
+  component: () => null,
 });
 
 const favoritesRoute = createRoute({
@@ -66,11 +76,8 @@ const loginRoute = createRoute({
 const marketRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/mercado',
-  component: () => (
-    <PageMessage title="Mercado">
-      O catálogo de NFTs ainda não está disponível nesta página.
-    </PageMessage>
-  ),
+  validateSearch: validateCatalogSearch,
+  component: MarketPage,
 });
 
 const creatorsRoute = createRoute({
@@ -93,7 +100,7 @@ const learnRoute = createRoute({
   ),
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, nftRoute, favoritesRoute, cartRoute, paymentRoute, loginRoute, marketRoute, creatorsRoute, learnRoute]);
+const routeTree = rootRoute.addChildren([homeRoute, marketRoute, nftRoute, legacyNftRoute, favoritesRoute, cartRoute, paymentRoute, loginRoute, creatorsRoute, learnRoute]);
 
 export const router = createRouter({
   routeTree,

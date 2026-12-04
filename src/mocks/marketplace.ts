@@ -6,7 +6,7 @@ import { nfts } from './fixtures/nfts';
 const storageKey = 'kurio:mock-marketplace:v1';
 const accounts = [
   { id: 'demo-aurora', name: 'Aurora' },
-  { id: 'demo-caio', name: 'Caio' },
+  { id: 'demo-caio', name: 'Igor' },
 ];
 
 interface StoredLine extends CartSelection {
@@ -24,8 +24,11 @@ function readState(): MarketplaceState {
   const saved = localStorage.getItem(storageKey);
   if (!saved) return { session: null, favorites: {}, carts: {}, coupons: {} };
   const state = JSON.parse(saved) as Partial<MarketplaceState>;
+  const session = state.session ?? null;
+  // Keep an existing local demo session valid after renaming the account.
+  if (session?.account.id === 'demo-caio') session.account.name = 'Igor';
   return {
-    session: state.session ?? null,
+    session,
     favorites: state.favorites ?? {},
     carts: state.carts ?? {},
     coupons: state.coupons ?? {},
