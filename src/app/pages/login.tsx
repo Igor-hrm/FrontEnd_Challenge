@@ -28,7 +28,11 @@ export function LoginPage() {
       {login.isError && <p role="alert" className="text-copy-secondary">Não foi possível entrar. Tente novamente.</p>}
       {retorno === '/favoritos'
         ? <Link to="/favoritos" className="text-caption-13-medium text-primary underline underline-offset-4">Continuar para a página anterior</Link>
-        : <Link to="/" search={{}} className="text-caption-13-medium text-primary underline underline-offset-4">Continuar para a página anterior</Link>}
+        : retorno === '/carrinho'
+          ? <Link to="/carrinho" className="text-caption-13-medium text-primary underline underline-offset-4">Continuar para a página anterior</Link>
+          : retorno === '/pagamento'
+            ? <Link to="/pagamento" className="text-caption-13-medium text-primary underline underline-offset-4">Continuar para a página anterior</Link>
+            : <Link to="/" search={{}} className="text-caption-13-medium text-primary underline underline-offset-4">Continuar para a página anterior</Link>}
     </Container>
   );
 }

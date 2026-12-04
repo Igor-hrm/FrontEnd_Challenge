@@ -51,6 +51,10 @@ a {
   transform: scaleX(1);
 }
 
+.site-nav-link[data-active='true']::after {
+  transform: scaleX(1);
+}
+
 /* Shared feedback for media and icons. A .group parent also enables touch feedback. */
 .interactive-media-scale {
   transition: transform 180ms ease-out;
@@ -64,7 +68,7 @@ a {
 
 .interactive-media-scale:is(:hover, :focus-visible, :active),
 .group:is(:hover, :focus-within, :active) .interactive-media-scale {
-  transform: scale(1.1);
+  transform: scale(1.05);
 }
 
 [data-slot='button']:is(:hover, :active) {

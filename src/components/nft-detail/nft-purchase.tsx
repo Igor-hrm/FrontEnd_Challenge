@@ -241,8 +241,6 @@ export function NftPurchase({ nft }: { nft: Nft }) {
               <img src="/icons/nft/shop.svg" alt="" />
             </Button>
 
-
-
             {account.data ? (
               <Button
                 type="button"

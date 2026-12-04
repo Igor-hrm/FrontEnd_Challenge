@@ -25,6 +25,7 @@ test('shows catalog skeletons while pages, filters, and search load', async ({ p
   await page.getByRole('link', { name: 'Página 2' }).click();
   await expect(catalogSkeleton).toBeVisible();
   await expect(page.getByRole('link', { name: /Ver detalhes de/ }).first()).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Paginação do catálogo' })).toBeVisible();
 
   const filtersToggle = page.getByRole('button', { name: 'Filtros' });
   if (await filtersToggle.isVisible()) await filtersToggle.click();
@@ -48,4 +49,27 @@ test('shows catalog skeletons while pages, filters, and search load', async ({ p
 
   await expect(catalogSkeleton).toBeVisible();
   await expect(page.getByRole('link', { name: /Ver detalhes de Neon Vessel/ }).first()).toBeVisible();
+});
+
+test('keeps catalog artwork above the NFT information on narrow screens', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('article').first();
+  const artwork = card.locator('a > div img');
+  const title = card.locator('h3');
+  const price = card.locator('h3 + div p');
+  await expect(artwork).toBeVisible();
+
+  for (const width of [320, 360, 390, 414]) {
+    await page.setViewportSize({ width, height: 844 });
+
+    const artworkBox = await artwork.boundingBox();
+    const titleBox = await title.boundingBox();
+    const priceBox = await price.boundingBox();
+
+    expect(artworkBox).not.toBeNull();
+    expect(titleBox).not.toBeNull();
+    expect(priceBox).not.toBeNull();
+    expect(titleBox!.y).toBeGreaterThanOrEqual(artworkBox!.y + artworkBox!.height + 3);
+    expect(priceBox!.y).toBeGreaterThanOrEqual(titleBox!.y + titleBox!.height);
+  }
 });

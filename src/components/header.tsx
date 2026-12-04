@@ -5,7 +5,6 @@ import { Button } from './ui/button';
 
 interface HeaderProps {
   cartCount?: number;
-  onOpenCart?: () => void;
 }
 
 const focusRing = 'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -34,9 +33,10 @@ function CartIcon({ count, mobile = false }: { count: number; mobile?: boolean }
   );
 }
 
-export function Header({ cartCount = 0, onOpenCart }: HeaderProps) {
+export function Header({ cartCount = 0 }: HeaderProps) {
   const cartLabel = `Carrinho de compras, ${cartCount} ${cartCount === 1 ? 'item' : 'itens'}`;
   const home = useMatch({ from: '/', shouldThrow: false });
+  const cartPage = useMatch({ from: '/carrinho', shouldThrow: false });
   const navigate = useNavigate({ from: '/' });
   const desktopSearch = useRef<HTMLDetailsElement>(null);
 
@@ -58,7 +58,8 @@ export function Header({ cartCount = 0, onOpenCart }: HeaderProps) {
 
   return (
     <header>
-      <div className="mx-auto w-full max-w-[1264px] px-6 pt-10 md:px-8 md:pt-6">
+      <div className={`mx-auto w-full max-w-[1264px] px-6 md:px-8 ${cartPage ? 'pt-0' : 'pt-10'} md:pt-6`}>
+        {home && (
         <div className="flex gap-2 md:hidden">
           <form role="search" onSubmit={searchCatalog} className="flex min-w-0 flex-1 items-center gap-1 rounded-[10px] bg-surface px-2">
             <Button type="submit" variant="ghost" size="icon" aria-label="Buscar NFTs" className="shrink-0">
@@ -79,6 +80,7 @@ export function Header({ cartCount = 0, onOpenCart }: HeaderProps) {
             <HeaderIcon name="mobile-filter" className="size-full" />
           </Button>
         </div>
+        )}
 
         <div className="relative hidden h-[45px] items-center justify-between gap-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-border md:flex xl:gap-8">
           <Link to="/" aria-label="Kurio, início" className={`${focusRing} group inline-flex h-[34.3px] shrink-0 items-center text-body-14-bold-16 tracking-[0.1em] hover:text-primary xl:w-40`}>
@@ -90,7 +92,8 @@ export function Header({ cartCount = 0, onOpenCart }: HeaderProps) {
                 key={to}
                 to={to}
                 activeOptions={{ exact: true, includeSearch: false }}
-                className={`${focusRing} site-nav-link group relative grid h-full place-items-center whitespace-nowrap text-body-large-16-regular-16 text-foreground hover:text-primary aria-[current=page]:text-primary motion-safe:transition-colors`}
+                data-active={cartPage && to === '/mercado' ? 'true' : undefined}
+                className={`${focusRing} site-nav-link group relative grid h-full place-items-center whitespace-nowrap text-body-large-16-regular-16 ${cartPage && to === '/mercado' ? 'text-primary' : 'text-foreground'} hover:text-primary aria-[current=page]:text-primary motion-safe:transition-colors`}
               >
                 <span className="motion-safe:transition-transform motion-safe:group-hover:scale-105">{label}</span>
               </Link>
@@ -116,8 +119,8 @@ export function Header({ cartCount = 0, onOpenCart }: HeaderProps) {
             <Button asChild variant="ghost" size="icon" aria-label="Favoritos" className="h-[35px] w-[30px]">
               <Link to="/favoritos"><Heart size={20} aria-hidden="true" /></Link>
             </Button>
-            <Button variant="ghost" size="icon" aria-label={cartLabel} className="h-[35px] w-[26px]" onClick={onOpenCart}>
-              <CartIcon count={cartCount} />
+            <Button asChild variant="ghost" size="icon" aria-label={cartLabel} className="h-[35px] w-[26px]">
+              <Link to="/carrinho"><CartIcon count={cartCount} /></Link>
             </Button>
             <Button asChild size="sm" className="h-[35px] w-[100px] rounded-[6px]">
               <Link to="/entrar" search={{ retorno: '/' }}>
@@ -129,25 +132,27 @@ export function Header({ cartCount = 0, onOpenCart }: HeaderProps) {
         </div>
       </div>
 
-      <nav aria-label="Navegação mobile" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[414px] pb-[env(safe-area-inset-bottom)] after:absolute after:inset-x-0 after:bottom-0 after:h-[env(safe-area-inset-bottom)] after:bg-surface md:hidden">
-        <div className="relative aspect-[414/135] bg-[url('/icons/header/mobile-tab-background.svg')] bg-[length:100%_100%] bg-no-repeat">
-          <Link to="/" activeOptions={{ exact: true, includeSearch: false }} aria-label="Início" className={`${mobileTab} ${focusRing} left-[11.11%]`}>
-            <HeaderIcon name="mobile-home" />
-          </Link>
-          <Link to="/favoritos" className={`${mobileTab} ${focusRing} left-[28.5%]`} aria-label="Favoritos">
-            <HeaderIcon name="mobile-heart" />
-          </Link>
-          <button type="button" className="pointer-events-auto absolute left-1/2 top-[6.67%] aspect-square w-[15.7%] -translate-x-1/2 rounded-full" aria-label="Escanear" disabled>
-            <HeaderIcon name="mobile-center" className="size-full" />
-          </button>
-          <button type="button" className={`${mobileTab} ${focusRing} left-[72.95%]`} aria-label={cartLabel} onClick={onOpenCart}>
-            <CartIcon count={cartCount} mobile />
-          </button>
-          <Link to="/entrar" search={{ retorno: '/' }} className={`${mobileTab} ${focusRing}`} style={{ left: '87.92%' }} aria-label="Entrar na conta">
-            <HeaderIcon name="mobile-profile" />
-          </Link>
-        </div>
-      </nav>
+      {home && (
+        <nav aria-label="Navegação mobile" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[414px] pb-[env(safe-area-inset-bottom)] after:absolute after:inset-x-0 after:bottom-0 after:h-[env(safe-area-inset-bottom)] after:bg-surface md:hidden">
+          <div className="relative aspect-[414/135] bg-[url('/icons/header/mobile-tab-background.svg')] bg-[length:100%_100%] bg-no-repeat">
+            <Link to="/" activeOptions={{ exact: true, includeSearch: false }} aria-label="Início" className={`${mobileTab} ${focusRing} left-[11.11%]`}>
+              <HeaderIcon name="mobile-home" />
+            </Link>
+            <Link to="/favoritos" className={`${mobileTab} ${focusRing} left-[28.5%]`} aria-label="Favoritos">
+              <HeaderIcon name="mobile-heart" />
+            </Link>
+            <button type="button" className="pointer-events-auto absolute left-1/2 top-[6.67%] aspect-square w-[15.7%] -translate-x-1/2 rounded-full" aria-label="Escanear" disabled>
+              <HeaderIcon name="mobile-center" className="size-full" />
+            </button>
+            <Link to="/carrinho" className={`${mobileTab} ${focusRing} left-[72.95%]`} aria-label={cartLabel}>
+              <CartIcon count={cartCount} mobile />
+            </Link>
+            <Link to="/entrar" search={{ retorno: '/' }} className={`${mobileTab} ${focusRing}`} style={{ left: '87.92%' }} aria-label="Entrar na conta">
+              <HeaderIcon name="mobile-profile" />
+            </Link>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

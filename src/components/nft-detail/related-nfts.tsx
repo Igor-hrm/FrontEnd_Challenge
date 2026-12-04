@@ -56,7 +56,6 @@ export function RelatedNfts({ nft }: { nft: Nft }) {
   function startMouseDrag(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== 'mouse') return;
     dragStart.current = { x: event.clientX, scrollLeft: event.currentTarget.scrollLeft, moved: false };
-    event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function moveMouseDrag(event: PointerEvent<HTMLDivElement>) {
@@ -64,20 +63,23 @@ export function RelatedNfts({ nft }: { nft: Nft }) {
     if (!start) return;
 
     const distance = event.clientX - start.x;
-    if (Math.abs(distance) > 5) start.moved = true;
+    if (Math.abs(distance) > 5 && !start.moved) {
+      start.moved = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     if (start.moved) event.currentTarget.scrollLeft = start.scrollLeft - distance;
   }
 
   function finishMouseDrag() {
     if (dragStart.current?.moved) {
       skipClick.current = true;
-      window.setTimeout(() => { skipClick.current = false; }, 0);
+      window.setTimeout(() => { skipClick.current = false; }, 200);
     }
     dragStart.current = null;
   }
 
   return (
-    <section className="mt-10 space-y-6 md:col-span-2" aria-labelledby="related-nfts-title">
+    <section className="mt-10 space-y-6 xl:mt-[72px]" aria-labelledby="related-nfts-title">
       <div className="border-b border-border-soft pb-3">
         <h2 id="related-nfts-title" className="text-[17px] font-bold leading-4 text-[#E89B55]">
           Mais desta coleção
@@ -105,6 +107,7 @@ export function RelatedNfts({ nft }: { nft: Nft }) {
             if (skipClick.current) {
               event.preventDefault();
               event.stopPropagation();
+              skipClick.current = false;
             }
           }}
         >

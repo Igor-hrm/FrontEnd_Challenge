@@ -5,10 +5,9 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { catalogPageSize, type CatalogSearch } from '@/api/catalog-search';
 import { listNfts } from '@/api/nfts';
 import { Button } from '@/components/ui/button';
-import { useDelayedLoading } from '@/hooks/use-delayed-loading';
+import { useMinimumVisibleLoading } from '@/hooks/use-minimum-visible-loading';
 import { CatalogFilters } from './catalog-filters';
-import { NftCard } from './nft-card';
-import { NftCardSkeleton } from './nft-card-skeleton';
+import { CatalogProductGrid } from './catalog-product-grid';
 
 const tabs = [
   { label: 'Todos os NFTs', value: undefined },
@@ -60,12 +59,13 @@ export function Catalog() {
 
   const hasFilters = Boolean(search.q || search.category || search.network || search.minPrice || search.maxPrice);
   const isLoading = isPending || isFetching;
-  const showLoadingSkeleton = useDelayedLoading(isLoading);
+  const showLoadingSkeleton = useMinimumVisibleLoading(isLoading);
+  const showLoading = isLoading || showLoadingSkeleton;
 
   return (
-    <section id="catalogo" aria-labelledby="catalog-title" className="grid scroll-mt-6 gap-5 lg:grid-cols-[minmax(12rem,0.29fr)_1fr] xl:gap-12">
+    <section id="catalogo" aria-labelledby="catalog-title" className="grid scroll-mt-6 gap-5 lg:grid-cols-[minmax(12rem,0.29fr)_1fr] xl:grid-cols-[310px_minmax(0,1fr)] xl:gap-12">
       <h2 id="catalog-title" className="sr-only">Catálogo de NFTs</h2>
-      <aside aria-label="Filtros do catálogo" className="hidden lg:grid lg:content-start lg:gap-5">
+      <aside aria-label="Filtros do catálogo" className="hidden lg:grid lg:content-start lg:gap-5 xl:gap-6">
         <CatalogFilters search={search} data={data} onChange={updateFilters} />
         <Link to="/nfts/$id" params={{ id: 'sage-nomad-009' }} className="block overflow-hidden rounded-md bg-surface-dark text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <p className="p-2 text-caption-12-bold text-primary">NFT em destaque</p>
@@ -96,7 +96,7 @@ export function Catalog() {
                 type="button"
                 onClick={() => updateFilters({ tab: tab.value })}
                 aria-pressed={(search.tab ?? undefined) === tab.value}
-                className="border-b-2 border-transparent py-2 text-caption-12-regular-16 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:text-primary sm:text-body-14-medium-20"
+              className="border-b-2 border-transparent py-1 text-caption-12-regular-16 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:text-primary sm:text-body-14-medium-16"
               >
                 {tab.label}
               </button>
@@ -117,28 +117,24 @@ export function Catalog() {
           </div>
         )}
 
-        {isLoading && (
+        {showLoading && (
           <div role="status" aria-busy="true" className="mt-3 md:mt-6">
             <span className="sr-only">Carregando catálogo de NFTs</span>
-            <ul className={`grid grid-cols-2 gap-4 md:grid-cols-3 xl:gap-x-8 xl:gap-y-12 ${showLoadingSkeleton ? '' : 'invisible'}`}>
-              {Array.from({ length: catalogPageSize }, (_, index) => (
-                <li key={index} className="even:pt-7 md:even:pt-0"><NftCardSkeleton /></li>
-              ))}
-            </ul>
+            <div className={showLoadingSkeleton ? '' : 'invisible'}>
+              <CatalogProductGrid skeletonCount={catalogPageSize} />
+            </div>
           </div>
         )}
         <div className="mt-3 md:mt-6" aria-busy={isFetching}>
-          {isError && (
+          {isError && !showLoading && (
             <div role="alert" className="grid justify-items-start gap-3 rounded-md bg-surface p-5">
               <p>Não foi possível carregar o catálogo.</p>
               <Button type="button" onClick={() => void refetch()}>Tentar novamente</Button>
             </div>
           )}
-          {!isLoading && !isError && data && (
+          {!showLoading && !isError && data && (
             data.items.length > 0
-              ? <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:gap-x-8 xl:gap-y-12">
-                  {data.items.map((nft) => <li key={nft.id} className="even:pt-7 md:even:pt-0"><NftCard nft={nft} /></li>)}
-                </ul>
+              ? <CatalogProductGrid items={data.items} />
               : <div className="grid justify-items-start gap-3 rounded-md bg-surface p-5">
                   <p role="status">Nenhum NFT encontrado.</p>
                   {page > 1 && <Button type="button" onClick={() => updateFilters({})}>Voltar à primeira página</Button>}
@@ -146,7 +142,7 @@ export function Catalog() {
           )}
         </div>
 
-        {!isLoading && !isError && lastPage > 1 && (
+        {!showLoading && !isError && lastPage > 1 && (
           <nav aria-label="Paginação do catálogo" className="mt-6 flex flex-wrap justify-end gap-2">
             {page > 1 && (
               <Button asChild variant="outline" size="icon">

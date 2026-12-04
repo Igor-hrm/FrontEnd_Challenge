@@ -230,7 +230,27 @@ const mockReviewSummaries: NonNullable<Nft['reviewSummaries']> = [
   { author: 'Marina C.', rating: 5, text: 'Arte linda e acabamento incrível. A coleção é muito consistente.', date: '12 de setembro' },
   { author: 'Rafael P.', rating: 5, text: 'Peça especial, metadados claros e compra simples.', date: '10 de setembro' },
   { author: 'João M.', rating: 4, text: 'Gostei bastante da arte e da procedência do NFT.', date: '8 de setembro' },
+  { author: 'Camila R.', rating: 5, text: 'Os detalhes ficaram muito bonitos. Gostei das cores e da composição.', date: '14 de setembro' },
+  { author: 'Lucas A.', rating: 4, text: 'Uma peça interessante, com uma apresentação bem cuidada.', date: '16 de setembro' },
+  { author: 'Beatriz S.', rating: 5, text: 'A imagem tem bastante personalidade. Ficou ótima na minha coleção.', date: '18 de setembro' },
+  { author: 'Pedro L.', rating: 3, text: 'Gostei da proposta, mas esperava um pouco mais de detalhes na descrição.', date: '20 de setembro' },
+  { author: 'Ana F.', rating: 4, text: 'As informações são fáceis de entender e a arte corresponde à prévia.', date: '22 de setembro' },
+  { author: 'Diego T.', rating: 5, text: 'Boa combinação de cores e acabamento caprichado.', date: '24 de setembro' },
+  { author: 'Larissa G.', rating: 4, text: 'Gostei do estilo. Uma adição interessante para quem acompanha a coleção.', date: '26 de setembro' },
+  { author: 'Bruno V.', rating: 3, text: 'A apresentação é boa. Seria legal conhecer mais sobre o processo criativo.', date: '28 de setembro' },
+  { author: 'Sofia D.', rating: 5, text: 'Os pequenos detalhes fazem diferença. Gostei bastante do resultado.', date: '30 de setembro' },
 ];
+
+function getReviews(nftId: string) {
+  // A seleção permanece igual após refresh e não depende da ordem do catálogo.
+  const seed = Array.from(nftId).reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 0);
+  const minimumReviewCount = 3;
+  const maximumReviewCount = mockReviewSummaries.length;
+  const count = minimumReviewCount + seed % (maximumReviewCount - minimumReviewCount + 1);
+  return Array.from({ length: count }, (_, index) => ({
+    ...mockReviewSummaries[(seed + index) % mockReviewSummaries.length],
+  }));
+}
 
 function getDescription(nft: Nft) {
   if (nft.id === 'emerald-ape-042') {
@@ -250,20 +270,23 @@ function getDescription(nft: Nft) {
 }
 
 // Nine itens por página mantém o catálogo em cinco páginas, no máximo.
-export const nfts: Nft[] = [...initialNfts, ...generatedNfts].map(nft => ({
+export const nfts: Nft[] = [...initialNfts, ...generatedNfts].map(nft => {
+  const reviews = getReviews(nft.id);
+  return {
   ...nft,
   gallery: Array.from({ length: 4 }, () => nft.imageUrl),
   description: getDescription(nft),
   tokenId: `#${(nft.id.split('-').slice(-1)[0] ?? '0').padStart(4, '0')}`,
   attributes: [...(traitsByArtwork[nft.imageUrl] ?? [nft.category]), ...(nft.rare ? ['Raro'] : [])],
-  rating: '4.8',
-  reviewCount: mockReviewSummaries.length,
+  rating: (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1),
+  reviewCount: reviews.length,
   contractAddress: '0x7A42...19E8',
   creator: 'Nova Sato',
   royaltyPercent: 5,
   collectionOrder: Number(nft.id.split('-').slice(-1)[0].replace(/\D/g, '')) || 0,
-  reviewSummaries: mockReviewSummaries,
-}));
+  reviewSummaries: reviews,
+  };
+});
 
 if (nfts.length > catalogPageSize * catalogMaxPages) {
   throw new Error(`O catálogo de demonstração pode ter no máximo ${catalogMaxPages} páginas.`);

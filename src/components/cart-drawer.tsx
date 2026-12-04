@@ -3,14 +3,15 @@ import { Link } from '@tanstack/react-router';
 import { ShoppingCart, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useDelayedLoading } from '@/hooks/use-delayed-loading';
+import { useMinimumVisibleLoading } from '@/hooks/use-minimum-visible-loading';
 import { useCart, useCartActions, marketplaceErrorMessage } from '@/hooks/use-marketplace';
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const cart = useCart();
   const { removeItem } = useCartActions();
-  const showLoadingSkeleton = useDelayedLoading(cart.isPending);
+  const showLoadingSkeleton = useMinimumVisibleLoading(cart.isPending);
+  const loadingVisible = cart.isPending || showLoadingSkeleton;
 
   useEffect(() => {
     const element = dialog.current;
@@ -32,7 +33,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <Button type="button" variant="ghost" size="icon" aria-label="Fechar carrinho" onClick={() => dialog.current?.close()}><X size={19} /></Button>
         </div>
         <div className="overflow-y-auto p-5">
-          {cart.isPending && (
+          {loadingVisible && (
             <div role="status" aria-busy="true">
               <span className="sr-only">Carregando itens do carrinho</span>
               <ul aria-hidden="true" className={`grid gap-4 ${showLoadingSkeleton ? '' : 'invisible'}`}>
@@ -49,10 +50,10 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               </ul>
             </div>
           )}
-          {cart.isError && <p role="alert" className="text-copy-secondary">{marketplaceErrorMessage(cart.error, 'Não foi possível carregar o carrinho.')}</p>}
-          {!cart.isPending && !cart.isError && lines.length === 0 && <div className="grid justify-items-center gap-3 py-12 text-center"><ShoppingCart className="text-primary" /><p>Seu carrinho está vazio.</p><Button asChild onClick={onClose}><Link to="/" hash="catalogo">Explorar NFTs</Link></Button></div>}
+          {!loadingVisible && cart.isError && <p role="alert" className="text-copy-secondary">{marketplaceErrorMessage(cart.error, 'Não foi possível carregar o carrinho.')}</p>}
+          {!loadingVisible && !cart.isError && lines.length === 0 && <div className="grid justify-items-center gap-3 py-12 text-center"><ShoppingCart className="text-primary" /><p>Seu carrinho está vazio.</p><Button asChild onClick={onClose}><Link to="/" hash="catalogo">Explorar NFTs</Link></Button></div>}
           <ul className="grid gap-4">
-            {!cart.isPending && lines.map(({ nft, edition, quantity }) => (
+            {!loadingVisible && lines.map(({ nft, edition, quantity }) => (
               <li key={`${nft.id}-${edition.id}`} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-3 rounded-md bg-surface p-3">
                 <img src={nft.imageUrl} alt="" width={72} height={72} className="interactive-media-scale size-[4.5rem] rounded object-cover" />
                 <div className="min-w-0"><p className="truncate text-body-14-medium-20">{nft.name}</p><p className="text-caption-12-regular-16 text-copy-secondary">{edition.name} · {quantity} × {edition.priceEth} ETH</p></div>
@@ -61,7 +62,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             ))}
           </ul>
         </div>
-          {cart.isPending && (
+          {loadingVisible && (
             <div aria-hidden="true" className={`grid gap-3 border-t border-border-soft p-5 ${showLoadingSkeleton ? '' : 'invisible'}`}>
               <div className="flex items-center justify-between">
                 <Skeleton className="h-5 w-20" />
@@ -71,7 +72,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <Skeleton className="h-11 w-full rounded-md" />
             </div>
           )}
-          {!cart.isPending && lines.length > 0 && <div className="grid gap-3 border-t border-border-soft p-5"><p className="flex justify-between text-body-14-medium-20"><span>Subtotal</span><strong className="text-primary">{total.toFixed(2)} ETH</strong></p><p className="text-caption-12-regular-16 text-copy-secondary">O pagamento será implementado na próxima etapa.</p><Button type="button" disabled>Continuar para pagamento</Button></div>}
+          {!loadingVisible && lines.length > 0 && <div className="grid gap-3 border-t border-border-soft p-5"><p className="flex justify-between text-body-14-medium-20"><span>Subtotal</span><strong className="text-primary">{total.toFixed(2)} ETH</strong></p><Button asChild><Link to="/pagamento">Conectar e finalizar</Link></Button></div>}
       </div>
     </dialog>
   );

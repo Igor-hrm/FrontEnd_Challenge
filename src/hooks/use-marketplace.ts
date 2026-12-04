@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import {
-  addToCart, readCart, readFavorites, readSession, removeFromCart, setFavorite, signIn, signOut,
-  type AccountSession, type CartSelection,
+  addToCart, applyCartCoupon, readCart, readCartSummary, readFavorites, readSession, removeCartCoupon,
+  removeFromCart, setFavorite, signIn, signOut, updateCartQuantity,
+  type AccountSession, type CartLine, type CartSelection,
 } from '@/api/marketplace';
 import type { Nft } from '@/api/nfts';
 
 const sessionKey = ['session'] as const;
 const cartKey = (token?: string) => ['cart', token ?? 'guest'];
+const cartSummaryKey = (token?: string) => ['cart-summary', token ?? 'guest'];
 const favoritesKey = (token?: string) => ['favorites', token];
 
 export function useAccount() {
@@ -99,11 +101,24 @@ export function useCart() {
   });
 }
 
+export function useCartSummary() {
+  const session = useAccount();
+  const token = session.data?.token;
+  return useQuery({
+    queryKey: cartSummaryKey(token),
+    queryFn: ({ signal }) => readCartSummary(signal, token),
+    enabled: session.isSuccess,
+  });
+}
+
 export function useCartActions() {
   const client = useQueryClient();
   const { data: session } = useAccount();
   const token = session?.token;
-  const updateCart = () => client.invalidateQueries({ queryKey: cartKey(token), exact: true });
+  const updateCart = () => Promise.all([
+    client.invalidateQueries({ queryKey: cartKey(token), exact: true }),
+    client.invalidateQueries({ queryKey: cartSummaryKey(token), exact: true }),
+  ]);
   const addItem = useMutation({
     mutationFn: (selection: CartSelection) => addToCart(selection, token),
     onSuccess: updateCart,
@@ -112,7 +127,28 @@ export function useCartActions() {
     mutationFn: (selection: CartSelection) => removeFromCart(selection, token),
     onSuccess: updateCart,
   });
-  return { addItem, removeItem };
+  const updateQuantity = useMutation({
+    mutationFn: ({ nftId, editionId, quantity }: CartSelection & { quantity: number }) =>
+      updateCartQuantity({ nftId, editionId, quantity }, token),
+    async onMutate(selection) {
+      const key = cartKey(token);
+      await client.cancelQueries({ queryKey: key, exact: true });
+      const previous = client.getQueryData<CartLine[]>(key);
+      client.setQueryData<CartLine[]>(key, (current) => current?.map((line) =>
+        line.nft.id === selection.nftId && line.edition.id === selection.editionId
+          ? { ...line, quantity: selection.quantity }
+          : line,
+      ));
+      return { previous };
+    },
+    onError(_error, _selection, context) {
+      if (context?.previous) client.setQueryData(cartKey(token), context.previous);
+    },
+    onSettled: updateCart,
+  });
+  const applyCoupon = useMutation({ mutationFn: (code: string) => applyCartCoupon(code, token), onSuccess: updateCart });
+  const clearCoupon = useMutation({ mutationFn: () => removeCartCoupon(token), onSuccess: updateCart });
+  return { addItem, removeItem, updateQuantity, applyCoupon, clearCoupon };
 }
 
 export function marketplaceErrorMessage(error: unknown, fallback: string) {

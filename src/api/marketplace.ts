@@ -18,6 +18,19 @@ export interface CartSelection {
   editionId: string;
 }
 
+export interface CartCoupon {
+  code: string;
+  discountPercent: number;
+}
+
+export interface CartSummary {
+  subtotalEth: string;
+  discountEth: string;
+  networkFeeEth: string;
+  totalEth: string;
+  coupon: CartCoupon | null;
+}
+
 function authorize(token?: string) {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -61,4 +74,22 @@ export async function removeFromCart({ nftId, editionId }: CartSelection, token?
   await api.delete(`/cart/items/${encodeURIComponent(nftId)}/${encodeURIComponent(editionId)}`, {
     headers: authorize(token),
   });
+}
+
+export async function updateCartQuantity(selection: CartSelection & { quantity: number }, token?: string) {
+  await api.patch('/cart/items', selection, { headers: authorize(token) });
+}
+
+export async function readCartSummary(signal?: AbortSignal, token?: string) {
+  const { data } = await api.get<CartSummary>('/cart/summary', { headers: authorize(token), signal });
+  return data;
+}
+
+export async function applyCartCoupon(code: string, token?: string) {
+  const { data } = await api.post<CartCoupon>('/cart/coupon', { code }, { headers: authorize(token) });
+  return data;
+}
+
+export async function removeCartCoupon(token?: string) {
+  await api.delete('/cart/coupon', { headers: authorize(token) });
 }

@@ -23,7 +23,7 @@ export function NftInformation({ nft }: { nft: Nft }) {
 
   return (
     <section
-      className="mt-10 space-y-5 md:col-span-2"
+      className="mt-10 space-y-5 xl:mt-[72px]"
       aria-label="Informações do NFT"
     >
       <div
