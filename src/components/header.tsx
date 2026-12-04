@@ -158,7 +158,7 @@ export function Header({ cartCount = 0 }: HeaderProps) {
             <Link to="/favoritos" className={`${mobileTab} ${focusRing} left-[28.5%]`} aria-label="Favoritos">
               <HeaderIcon name="mobile-heart" />
             </Link>
-            <button type="button" className="pointer-events-auto absolute left-1/2 top-[6.67%] aspect-square w-[15.7%] -translate-x-1/2 rounded-full" aria-label="Escanear" disabled>
+            <button type="button" className="pointer-events-none absolute left-1/2 top-[6.67%] aspect-square w-[15.7%] -translate-x-1/2 rounded-full" aria-label="Escanear" disabled>
               <HeaderIcon name="mobile-center" className="size-full" />
             </button>
             <Link to="/carrinho" className={`${mobileTab} ${focusRing} left-[72.95%]`} aria-label={cartLabel}>
