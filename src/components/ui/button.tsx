@@ -4,10 +4,11 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-md font-medium motion-safe:transition-[background-color,border-color,color,transform] motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium motion-safe:transition-[background-color,border-color,color,transform] motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
+        default: 'bg-primary text-ink hover:bg-primary/90',
         primary: 'bg-primary text-ink hover:bg-primary/90',
         secondary: 'bg-foreground text-canvas hover:bg-primary',
         outline: 'border border-border bg-transparent text-foreground hover:border-primary hover:text-primary',
@@ -22,7 +23,7 @@ const buttonVariants = cva(
         icon: 'size-10',
       },
     },
-    defaultVariants: { variant: 'primary', size: 'md' },
+    defaultVariants: { variant: 'default', size: 'md' },
   },
 );
 
@@ -32,5 +33,5 @@ type ButtonProps = ComponentProps<'button'> &
 export function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
   const Component = asChild ? Slot : 'button';
 
-  return <Component className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  return <Component data-slot="button" className={cn(buttonVariants({ variant, size }), className)} {...props} />;
 }

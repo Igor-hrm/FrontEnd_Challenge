@@ -43,8 +43,8 @@ export function HomeHighlights() {
     <div className="grid gap-10 md:gap-16 xl:gap-24">
       <section aria-label="Novidades do marketplace" className="grid gap-4 lg:grid-cols-2">
         {promos.map((promo) => (
-          <article key={promo.tab} className="grid min-h-[210px] grid-cols-[minmax(0,38%)_1fr] items-center overflow-hidden rounded-md bg-surface sm:min-h-[250px]">
-            <img src={promo.image} alt="" width={250} height={250} className="h-full min-h-[210px] w-full object-cover sm:min-h-[250px]" loading="lazy" />
+          <article key={promo.tab} className="group grid min-h-[210px] grid-cols-[minmax(0,38%)_1fr] items-center overflow-hidden rounded-md bg-surface sm:min-h-[250px]">
+            <img src={promo.image} alt="" width={250} height={250} className="interactive-media-scale h-full min-h-[210px] w-full object-cover sm:min-h-[250px]" loading="lazy" />
             <div className="grid justify-items-end gap-2 px-3 py-4 text-right sm:gap-3 sm:px-6 sm:py-8">
               <h2 className="text-body-14-bold-20 sm:text-body-large-18-bold-24">{promo.title}</h2>
               <p className="text-caption-12-regular-18 text-copy-secondary sm:text-body-14-regular-24">{promo.description}</p>
@@ -64,13 +64,13 @@ export function HomeHighlights() {
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:max-w-[1144px] xl:grid-cols-4 xl:gap-6">
           {articles.map((article) => (
             <li key={article.title}>
-              <article className="h-full overflow-hidden rounded-md bg-surface">
-                <img src={article.image} alt="" width={268} height={195} loading="lazy" className="aspect-[268/195] w-full object-cover" />
+              <article className="group h-full overflow-hidden rounded-md bg-surface">
+                <img src={article.image} alt="" width={268} height={195} loading="lazy" className="interactive-media-scale aspect-[268/195] w-full object-cover" />
                 <div className="grid content-start gap-2 px-4 pb-4 pt-3">
                   <p className="min-h-8 text-tiny-11-medium text-copy-secondary">{article.date}<span aria-hidden="true"> | </span><span className="sr-only"> · </span>{article.readingTime}</p>
                   <h3 className="min-h-[42px] text-body-14-bold-20">{article.title}</h3>
                   <p className="min-h-8 text-caption-12-regular-18 text-copy-secondary">{article.description}</p>
-                  <span className="inline-flex items-center gap-1 text-caption-12-regular-16 text-primary">Ler mais <ArrowRight size={14} aria-hidden="true" /></span>
+                  <span className="inline-flex items-center gap-1 text-caption-12-regular-16 text-primary">Ler mais <ArrowRight size={14} aria-hidden="true" className="interactive-media-scale" /></span>
                 </div>
               </article>
             </li>

@@ -45,13 +45,18 @@ export function NftCard({ nft }: { nft: Nft }) {
               width={250}
               height={250}
               loading="lazy"
-              className="aspect-square w-full rounded-[inherit] object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
+              className="interactive-media-scale aspect-square w-full rounded-[inherit] object-cover"
             />
           </div>
           {nft.rare && <span className="absolute left-1 top-0 flex h-[29px] w-20 items-center justify-start bg-primary px-3 text-body-14-medium-16 uppercase text-ink">Raro</span>}
         </div>
         <h3 className="mt-2 break-words text-caption-13-medium group-hover:text-primary md:text-body-14-medium-20">{nft.name}</h3>
-        <p className="text-body-14-bold-20 text-primary">{edition?.priceEth ?? '—'} ETH</p>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <p className="text-body-large-18-bold-16 text-primary">{edition?.priceEth ?? '—'} ETH</p>
+          {edition?.compareAtPriceEth && (
+            <del className="text-body-large-18-regular text-copy-secondary">{edition.compareAtPriceEth} ETH</del>
+          )}
+        </div>
       </Link>
 
       <Button

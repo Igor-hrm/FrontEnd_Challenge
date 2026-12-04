@@ -61,15 +61,15 @@ function NewsletterForm() {
 
   return (
     <section aria-labelledby="newsletter-title" className="grid content-start gap-3 xl:pl-4">
-      <h2 id="newsletter-title" className="text-body-14-bold-20 sm:text-body-large-16-bold-20">Antecipe-se ao próximo lançamento</h2>
+      <h2 id="newsletter-title" className="text-body-large-18-bold-16">Antecipe-se ao próximo lançamento</h2>
       <form onSubmit={handleSubmit} className="flex min-w-0 overflow-hidden rounded-md bg-surface-dark focus-within:ring-2 focus-within:ring-ring">
         <label htmlFor="newsletter-email" className="sr-only">Seu e-mail</label>
         <input id="newsletter-email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="digite seu e-mail..." className="h-10 min-w-0 flex-1 bg-transparent px-3 text-caption-12-regular-16 text-foreground placeholder:text-copy-secondary focus-visible:outline-none" />
         <Button type="submit" size="sm" className="h-10 shrink-0 rounded-none rounded-r-md px-3">Enviar</Button>
       </form>
       {submitted
-        ? <p role="status" className="text-caption-12-regular-16 text-copy-secondary">Obrigado! Esta prévia não envia nem salva seu e-mail.</p>
-        : <p className="text-caption-12-regular-16 text-copy-secondary">Receba lançamentos selecionados, histórias de criadores e novidades do mercado.</p>}
+        ? <p role="status" className="text-caption-13-regular-22 text-copy-secondary">Obrigado! Esta prévia não envia nem salva seu e-mail.</p>
+        : <p className="text-caption-13-regular-22 text-copy-secondary">Receba lançamentos selecionados, histórias de criadores e novidades do mercado.</p>}
     </section>
   );
 }
@@ -81,15 +81,15 @@ export function HomeFooter() {
         {benefits.map(({ mark, title, description }, index) => (
           <section key={title} className={`grid content-start gap-2 xl:px-4 ${index < benefits.length - 1 ? 'xl:border-r xl:border-border-soft' : ''}`}>
             <span aria-hidden="true" className="grid size-[74px] place-items-center rounded-full bg-primary text-heading-24-bold text-ink">{mark}</span>
-            <h2 className="mt-1 text-body-14-bold-20">{title}</h2>
+            <h2 className="mt-1 text-body-large-17-bold-16">{title}</h2>
             <p className="max-w-[13rem] text-body-14-regular-22 text-copy-secondary">{description}</p>
           </section>
         ))}
         <NewsletterForm />
       </div>
 
-      <div className="min-h-[88px] bg-surface-dark px-5 py-6 md:px-8">
-        <div className="mx-auto grid max-w-[1136px] grid-cols-2 items-center gap-x-5 gap-y-4 text-caption-13-regular-16 sm:grid-cols-4 xl:grid-cols-[210.667px_210.667px_210.667px_228px] xl:justify-between">
+      <div className="flex min-h-[88px] items-center bg-surface-dark px-5 py-6 md:px-8">
+        <div className="mx-auto grid w-full max-w-[1136px] grid-cols-2 items-center gap-x-5 gap-y-4 text-body-14-regular-22 sm:grid-cols-4 xl:grid-cols-[210.667px_210.667px_210.667px_228px] xl:justify-between">
           <Link to="/" search={{}} aria-label="Kurio, início" className="justify-self-start rounded-sm text-body-14-bold-16 tracking-[0.1em] hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">KURIO</Link>
           <p className="text-copy-secondary">Feito para colecionadores, criadores e cultura</p>
           <a href="mailto:contato@email.com" className="rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">contato@email.com</a>
@@ -100,11 +100,11 @@ export function HomeFooter() {
       <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 px-5 pt-8 pb-[30px] sm:grid-cols-2 md:grid-cols-2 md:px-8 lg:grid-cols-4 xl:grid-cols-[179px_179px_179px_228px] xl:justify-between">
         {linkColumns.map((column) => (
           <nav key={column.title} aria-label={column.title} className="grid content-start gap-2">
-            <h2 className="text-body-14-bold-20">{column.title}</h2>
-            <ul className="grid gap-y-[14px]">
+          <h2 className="text-body-large-18-bold-16">{column.title}</h2>
+            <ul className="grid gap-y-0">
               {column.links.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="text-caption-13-regular-16 text-copy-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{link.label}</a>
+                  <a href={link.href} className="text-body-14-regular-30 text-copy-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{link.label}</a>
                 </li>
               ))}
             </ul>
@@ -113,20 +113,20 @@ export function HomeFooter() {
 
         <div className="grid content-start gap-6">
           <section aria-labelledby="social-title" className="grid gap-3">
-            <h2 id="social-title" className="text-body-14-bold-20">Redes sociais</h2>
+            <h2 id="social-title" className="text-body-large-18-bold-16">Redes sociais</h2>
             <ul className="flex flex-wrap gap-2">
               {socialLinks.map(({ name, href, Icon }) => (
                 <li key={name}>
-                  <a href={href} aria-label={name} target="_blank" rel="noreferrer" className="grid size-[30px] place-items-center rounded-md border border-primary text-primary hover:bg-primary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    {Icon && <Icon size={16} aria-hidden="true" />}
+                  <a href={href} aria-label={name} target="_blank" rel="noreferrer" className="group grid size-[30px] place-items-center rounded-md border border-primary text-primary hover:bg-primary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {Icon && <Icon size={16} aria-hidden="true" className="interactive-media-scale" />}
                   </a>
                 </li>
               ))}
             </ul>
           </section>
           <section aria-labelledby="wallets-title" className="grid gap-2">
-            <h2 id="wallets-title" className="text-body-14-bold-20">Carteiras compatíveis</h2>
-            <div className="flex flex-wrap items-center justify-center gap-x-1 rounded-md border border-border-soft px-2 py-1 text-center text-caption-12-regular-16 uppercase text-primary">
+            <h2 id="wallets-title" className="text-body-large-18-bold-16">Carteiras compatíveis</h2>
+            <div className="flex flex-wrap items-center justify-center gap-x-1 rounded-md border border-border-soft px-2 py-1 text-center text-tiny-9-bold tracking-[0.1px] uppercase text-primary">
               <span>MetaMask</span><span aria-hidden="true">·</span><span>WalletConnect</span><span aria-hidden="true">·</span><span>Coinbase</span>
             </div>
           </section>
@@ -134,7 +134,7 @@ export function HomeFooter() {
       </div>
 
       <div className="bg-canvas px-5 py-3 text-center">
-        <p className="text-caption-12-regular-18 text-copy-secondary">© 2026 Kurio. Propriedade digital para todos.</p>
+        <p className="text-body-14-regular-30 text-copy-secondary">© 2026 Kurio. Propriedade digital para todos.</p>
       </div>
     </footer>
   );

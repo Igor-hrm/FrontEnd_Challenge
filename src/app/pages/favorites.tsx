@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useAccount, useAccountActions, useFavorites, marketplaceErrorMessage } from '@/hooks/use-marketplace';
-import { Container } from '@/components/ui/container';
+import { Container } from '@/components/layout/container';
 import { Button } from '@/components/ui/button';
 import { NftCard } from '@/components/catalog/nft-card';
 

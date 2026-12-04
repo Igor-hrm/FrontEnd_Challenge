@@ -5,10 +5,32 @@ export interface NftEdition {
   id: string;
   name: string;
   priceEth: string;
+  compareAtPriceEth?: string;
+  availableQuantity: number;
+}
+
+export interface NftUpdatedEvent {
+  id: string;
+  resource: 'nft';
+  nftId: string;
+  editionId: string;
+  version: number;
+  priceEth: string;
   availableQuantity: number;
 }
 
 export interface Nft {
+  gallery?: string[];
+  description?: string;
+  tokenId?: string;
+  attributes?: string[];
+  rating?: string;
+  reviewCount?: number;
+  contractAddress?: string;
+  creator?: string;
+  royaltyPercent?: number;
+  reviewSummaries?: Array<{ author: string; rating: number; text: string; date: string }>;
+  collectionOrder?: number;
   id: string;
   name: string;
   collection: string;
@@ -31,6 +53,10 @@ export interface NftListResponse {
   total: number;
   categories: CatalogFacet[];
   networks: CatalogFacet[];
+  priceRange: {
+    minimumEth: string;
+    maximumEth: string;
+  };
 }
 
 export async function listNfts(search: CatalogSearch, signal?: AbortSignal): Promise<NftListResponse> {
